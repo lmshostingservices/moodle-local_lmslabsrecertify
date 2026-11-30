@@ -76,6 +76,7 @@ class schedule_form extends \moodleform {
             'relative' => get_string('scheduletype_relative', 'local_recertify'),
             'fixed' => get_string('scheduletype_fixed', 'local_recertify'),
             'completion' => get_string('scheduletype_completion', 'local_recertify'),
+            'lastcompletion' => get_string('scheduletype_lastcompletion', 'local_recertify'),
         ]);
         $mform->addHelpButton('scheduletype', 'scheduletype', 'local_recertify');
 
@@ -186,7 +187,7 @@ class schedule_form extends \moodleform {
 
         $errors = parent::validation($data, $files);
 
-        if (in_array($data['scheduletype'], ['relative', 'completion'], true)) {
+        if (in_array($data['scheduletype'], ['relative', 'completion', 'lastcompletion'], true)) {
             // A zero or negative interval would mean "reset every no months", which is
             // meaningless and previously caused the scheduler to loop forever.
             if ((int)$data['intervalmonths'] < 1) {

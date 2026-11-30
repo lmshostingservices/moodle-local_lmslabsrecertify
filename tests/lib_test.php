@@ -355,4 +355,57 @@ final class lib_test extends \advanced_testcase {
             'course' => $course->id,
         ]));
     }
+
+    /**
+     * A last-completion schedule counts a learner who has not completed from their
+     * enrolment start date, which is where an imported (backdated) completion lives.
+     */
+    public function test_lastcompletion_counts_non_completers_from_enrolment(): void {
+        $schedule = $this->schedule(['scheduletype' => 'lastcompletion', 'intervalmonths' => 12]);
+        $timestart = mktime(0, 0, 0, 12, 4, 2025);
+
+        $before = mktime(12, 0, 0, 11, 30, 2026);
+        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $before, 0));
+        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $before, 0)));
+
+        $after = mktime(12, 0, 0, 12, 5, 2026);
+        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_last_due_reset_time($schedule, $timestart, $after, 0)));
+    }
+
+    /**
+     * Completing the course before the anniversary restarts the clock, so the learner is
+     * not reset on the enrolment anniversary a few weeks later.
+     */
+    public function test_lastcompletion_early_completion_restarts_the_clock(): void {
+        $timestart = mktime(0, 0, 0, 12, 4, 2025);
+        $completed = mktime(10, 0, 0, 11, 5, 2026);
+        $now = mktime(12, 0, 0, 12, 5, 2026);
+
+        $schedule = $this->schedule(['scheduletype' => 'lastcompletion', 'intervalmonths' => 12]);
+        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $now, $completed));
+        $this->assertSame('2027-11-05', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $now, $completed)));
+
+        // The relative schedule is unchanged: it still resets on the enrolment anniversary.
+        $relative = $this->schedule(['scheduletype' => 'relative', 'intervalmonths' => 12]);
+        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_last_due_reset_time($relative, $timestart, $now, $completed)));
+    }
+
+    /**
+     * After a reset the learner's completion is gone, so the last reset is the anchor:
+     * the same boundary is never found again, and the next one is a full interval later.
+     */
+    public function test_lastcompletion_after_a_reset(): void {
+        $schedule = $this->schedule(['scheduletype' => 'lastcompletion', 'intervalmonths' => 12]);
+        $timestart = mktime(0, 0, 0, 12, 4, 2025);
+        $lastreset = mktime(0, 0, 0, 12, 4, 2026);
+
+        $soon = mktime(12, 0, 0, 12, 10, 2026);
+        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $soon, 0, $lastreset));
+        $this->assertSame('2027-12-04', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, 0, $lastreset)));
+
+        // Completing again after the reset moves the anchor to the new completion.
+        $recompleted = mktime(9, 0, 0, 1, 15, 2027);
+        $this->assertSame('2028-01-15',
+            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, $recompleted, $lastreset)));
+    }
 }

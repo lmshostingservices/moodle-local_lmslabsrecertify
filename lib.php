@@ -240,6 +240,25 @@ function local_recertify_scope_gates_course_completion(int $courseid, array $cmi
 }
 
 /**
+ * The date a "last completion" schedule measures from for one learner.
+ *
+ * The latest of: the enrolment start date (which is where an imported previous
+ * completion lives, when learners are enrolled with a backdated start date), the
+ * learner's current course completion, and the most recent reset already made for them.
+ * The last one keeps the cycle moving for a learner who has not completed again since a
+ * reset: the reset clears their completion, so without it the anchor would fall back to
+ * the enrolment date and the same old boundary would be found again.
+ *
+ * @param int $timestart The learner's enrolment start timestamp.
+ * @param int $timecompleted The learner's course completion timestamp, 0 if not completed.
+ * @param int $lastreset The boundary (resettime) of the learner's most recent reset, 0 if none.
+ * @return int Unix timestamp to measure from, or 0 if there is nothing to measure from.
+ */
+function local_recertify_lastcompletion_anchor(int $timestart, int $timecompleted, int $lastreset): int {
+    return max(0, $timestart, $timecompleted, $lastreset);
+}
+
+/**
  * Return the next reset timestamp in the future for a learner under a schedule.
  *
  * This is the date an advance warning is sent about. It is always in the future, so it
@@ -250,15 +269,34 @@ function local_recertify_scope_gates_course_completion(int $courseid, array $cmi
  * @param int      $timestart The learner's enrolment start timestamp.
  * @param int|null $now Current time, for testing.
  * @param int      $timecompleted The learner's course completion timestamp, 0 if not completed.
+ * @param int      $lastreset The boundary of the learner's most recent reset, 0 if none.
+ *                 Only the 'lastcompletion' schedule type uses it.
  * @return int Unix timestamp of the next reset, or 0 if none is scheduled.
  */
 function local_recertify_next_reset_time(
     stdClass $schedule,
     int $timestart,
     ?int $now = null,
-    int $timecompleted = 0
+    int $timecompleted = 0,
+    int $lastreset = 0
 ): int {
     $now = $now ?? time();
+
+    if ($schedule->scheduletype === 'lastcompletion') {
+        // One step from the latest of enrolment start, completion and last reset. Once
+        // that boundary has passed the reset is due, and the next boundary is only known
+        // after the reset (or a new completion) moves the anchor on.
+        $anchor = local_recertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
+        if ($anchor <= 0) {
+            return 0;
+        }
+        $months = local_recertify_interval_months($schedule);
+        $due = strtotime("+{$months} months", $anchor);
+        if ($due === false) {
+            return 0;
+        }
+        return $due > $now ? $due : 0;
+    }
 
     if ($schedule->scheduletype === 'completion') {
         // The clock only starts once the learner has completed the course, so a learner
@@ -313,15 +351,35 @@ function local_recertify_next_reset_time(
  * @param int      $timestart The learner's enrolment start timestamp.
  * @param int|null $now Current time, for testing.
  * @param int      $timecompleted The learner's course completion timestamp, 0 if not completed.
+ * @param int      $lastreset The boundary of the learner's most recent reset, 0 if none.
+ *                 Only the 'lastcompletion' schedule type uses it.
  * @return int Unix timestamp of the last due reset, or 0 if none is due yet.
  */
 function local_recertify_last_due_reset_time(
     stdClass $schedule,
     int $timestart,
     ?int $now = null,
-    int $timecompleted = 0
+    int $timecompleted = 0,
+    int $lastreset = 0
 ): int {
     $now = $now ?? time();
+
+    if ($schedule->scheduletype === 'lastcompletion') {
+        // Measured from the learner's last completion, or from their enrolment start date
+        // if they have not completed the course here (a backdated start date carries an
+        // imported completion). A completion part-way through a cycle restarts the clock,
+        // so a learner who completes early is never reset straight afterwards.
+        $anchor = local_recertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
+        if ($anchor <= 0) {
+            return 0;
+        }
+        $months = local_recertify_interval_months($schedule);
+        $due = strtotime("+{$months} months", $anchor);
+        if ($due === false || $due > $now) {
+            return 0;
+        }
+        return $due;
+    }
 
     if ($schedule->scheduletype === 'completion') {
         // Measured from the learner's own course completion date. A learner who has not

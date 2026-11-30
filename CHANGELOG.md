@@ -2,6 +2,35 @@
 
 All notable changes to `local_recertify` are documented here.
 
+## [1.5.0] - 2026-11-30
+
+### Added
+
+- **New schedule type: "From last completion (or enrolment date if not yet completed)"**
+  (`lastcompletion`). Each learner falls due a set number of months after the latest of:
+  - their most recent course completion,
+  - their enrolment start date, which is where an imported previous completion lives
+    when learners are enrolled with a backdated start date, and
+  - their most recent reset.
+  - Completing the course early restarts the learner's clock. Under "Relative to
+    enrolment date", a learner who completed weeks before their enrolment anniversary
+    was still reset on the anniversary.
+  - Unlike "A set time after course completion", learners who have never completed the
+    course here still fall due, counted from their enrolment start date.
+  - The last reset is part of the anchor so a learner who has not completed since a
+    reset is not found due for the same boundary again. Their next reset is one full
+    interval later.
+  - The task joins each learner's latest reset boundary onto the enrolment query it
+    already runs. The join is grouped by user, so it cannot multiply rows.
+- `local_recertify_next_reset_time()` and `local_recertify_last_due_reset_time()` take an
+  optional fifth argument, `$lastreset`. Existing callers are unaffected.
+
+### Unchanged
+
+- The relative, fixed and completion schedule types behave exactly as before. Existing
+  schedules are not converted; switch a schedule to the new type on its edit page.
+- No database changes.
+
 ## [1.4.1] - 2026-10-13
 
 ### Release numbering

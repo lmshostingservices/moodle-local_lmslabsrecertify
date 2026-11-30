@@ -75,7 +75,7 @@ if ($data = $mform->get_data()) {
     $record = (object)[
         'courseid' => (int)$data->courseid,
         'enabled' => (int)$data->enabled,
-        'scheduletype' => in_array($data->scheduletype, ['relative', 'fixed', 'completion'], true)
+        'scheduletype' => in_array($data->scheduletype, ['relative', 'fixed', 'completion', 'lastcompletion'], true)
             ? $data->scheduletype
             : 'relative',
         'intervalmonths' => max(1, (int)$data->intervalmonths),

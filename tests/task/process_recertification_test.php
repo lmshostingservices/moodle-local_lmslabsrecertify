@@ -284,4 +284,37 @@ final class process_recertification_test extends \advanced_testcase {
             'course' => $course->id,
         ]));
     }
+
+    /**
+     * A last-completion schedule end to end: an imported learner who has not completed is
+     * reset once, not again on the next run; an imported learner who has since completed
+     * is left alone; an ordinary new learner is not due.
+     */
+    public function test_lastcompletion_schedule_end_to_end(): void {
+        global $DB;
+
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $overdue = $this->getDataGenerator()->create_user();
+        $completedearly = $this->getDataGenerator()->create_user();
+        $new = $this->getDataGenerator()->create_user();
+
+        // Backdated enrolment start dates, as a spreadsheet import leaves them.
+        $this->getDataGenerator()->enrol_user($overdue->id, $course->id, 'student', 'manual', strtotime('-13 months'));
+        $this->getDataGenerator()->enrol_user($completedearly->id, $course->id, 'student', 'manual', strtotime('-13 months'));
+        $this->getDataGenerator()->enrol_user($new->id, $course->id, 'student', 'manual', time());
+        $this->mark_completed((int)$completedearly->id, (int)$course->id, strtotime('-1 month'));
+
+        $this->create_schedule((int)$course->id, ['scheduletype' => 'lastcompletion', 'intervalmonths' => 12]);
+
+        $this->run_task();
+        $this->run_task();
+
+        $this->assertSame(1, $DB->count_records('local_recertify_log',
+            ['userid' => $overdue->id, 'courseid' => $course->id, 'action' => 'reset']));
+        $this->assertFalse($DB->record_exists('local_recertify_log',
+            ['userid' => $completedearly->id, 'action' => 'reset']));
+        $this->assertTrue($DB->record_exists('course_completions',
+            ['userid' => $completedearly->id, 'course' => $course->id]));
+        $this->assertFalse($DB->record_exists('local_recertify_log', ['userid' => $new->id, 'action' => 'reset']));
+    }
 }

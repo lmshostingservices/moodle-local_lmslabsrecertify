@@ -78,8 +78,12 @@ class process_recertification extends scheduled_task {
             // learner, so the training register costs no extra queries. A course has
             // exactly one itemtype='course' grade item and at most one grade row per
             // user against it, so neither join can multiply enrolment rows.
+            //
+            // The learner's most recent reset boundary is joined for the 'lastcompletion'
+            // type, which measures from it when the learner has not completed since. The
+            // subquery is grouped by user, so it cannot multiply enrolment rows either.
             $sql = "SELECT ue.id, ue.userid, ue.timestart, ue.timecreated, cc.timecompleted,
-                           gg.finalgrade
+                           gg.finalgrade, lr.lastreset
                       FROM {user_enrolments} ue
                       JOIN {enrol} e ON e.id = ue.enrolid
                       JOIN {user} u ON u.id = ue.userid
@@ -89,12 +93,19 @@ class process_recertification extends scheduled_task {
                         ON gi.courseid = e.courseid AND gi.itemtype = :itemtype
                  LEFT JOIN {grade_grades} gg
                         ON gg.itemid = gi.id AND gg.userid = ue.userid
+                 LEFT JOIN (SELECT userid, MAX(resettime) AS lastreset
+                              FROM {local_recertify_log}
+                             WHERE courseid = :lcid AND action = :resetaction
+                          GROUP BY userid) lr
+                        ON lr.userid = ue.userid
                      WHERE e.courseid = :cid
                        AND ue.status = :active
                        AND u.deleted = 0
                        AND u.suspended = 0";
             $params = [
                 'cid' => $schedule->courseid,
+                'lcid' => $schedule->courseid,
+                'resetaction' => 'reset',
                 'active' => ENROL_USER_ACTIVE,
                 'itemtype' => 'course',
             ];
@@ -109,13 +120,16 @@ class process_recertification extends scheduled_task {
                 // record exists but is still in progress.
                 $timecompleted = (int)($ue->timecompleted ?? 0);
 
+                // Boundary of the learner's most recent reset in this course, 0 if none.
+                $lastreset = (int)($ue->lastreset ?? 0);
+
                 // The training record. Captured here, before anything is cleared,
                 // because once the reset runs neither value can be recovered.
                 $finalgrade = isset($ue->finalgrade) ? (float)$ue->finalgrade : null;
 
                 // Is a reset due? This is the most recent cycle boundary already passed,
                 // never a future date, so the comparison can actually succeed.
-                $duetime = local_recertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted);
+                $duetime = local_recertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
                 if ($duetime > 0) {
                     // The log row doubles as the idempotency record for this cycle.
                     $written = local_recertify_log(
@@ -160,7 +174,7 @@ class process_recertification extends scheduled_task {
                     // completion-anchored schedule returns for anyone who has not
                     // completed the course. Without this guard the window arithmetic
                     // below would run against a boundary of 1970.
-                    $nexttime = local_recertify_next_reset_time($schedule, $timestart, $now, $timecompleted);
+                    $nexttime = local_recertify_next_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
                     $warnfrom = $nexttime - ($warningdays * DAYSECS);
 
                     if ($nexttime > 0 && $now >= $warnfrom && $now < $nexttime) {

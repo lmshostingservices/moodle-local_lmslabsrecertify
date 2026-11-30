@@ -111,7 +111,7 @@ if (!$schedules) {
         $months = local_recertify_interval_months($s);
         if ($s->scheduletype === 'fixed') {
             $interval = s($s->fixeddate);
-        } else if ($s->scheduletype === 'completion') {
+        } else if ($s->scheduletype === 'completion' || $s->scheduletype === 'lastcompletion') {
             $interval = $months === 1
                 ? get_string('monthaftercompletion', 'local_recertify')
                 : get_string('monthsaftercompletion', 'local_recertify', $months);

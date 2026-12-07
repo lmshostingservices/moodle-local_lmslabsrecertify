@@ -125,7 +125,7 @@ final class process_recertification_test extends \advanced_testcase {
         // A row that exists but has a null completion date, which is the state every
         // learner is left in after a reset once core's completion cron revisits them.
         $this->mark_completed((int)$inprogress->id, (int)$course->id, null);
-        // $never gets no row at all.
+        // The $never user gets no row at all.
 
         $this->create_schedule((int)$course->id, ['intervalmonths' => 3]);
 
@@ -309,12 +309,18 @@ final class process_recertification_test extends \advanced_testcase {
         $this->run_task();
         $this->run_task();
 
-        $this->assertSame(1, $DB->count_records('local_recertify_log',
-            ['userid' => $overdue->id, 'courseid' => $course->id, 'action' => 'reset']));
-        $this->assertFalse($DB->record_exists('local_recertify_log',
-            ['userid' => $completedearly->id, 'action' => 'reset']));
-        $this->assertTrue($DB->record_exists('course_completions',
-            ['userid' => $completedearly->id, 'course' => $course->id]));
+        $this->assertSame(1, $DB->count_records(
+            'local_recertify_log',
+            ['userid' => $overdue->id, 'courseid' => $course->id, 'action' => 'reset']
+        ));
+        $this->assertFalse($DB->record_exists(
+            'local_recertify_log',
+            ['userid' => $completedearly->id, 'action' => 'reset']
+        ));
+        $this->assertTrue($DB->record_exists(
+            'course_completions',
+            ['userid' => $completedearly->id, 'course' => $course->id]
+        ));
         $this->assertFalse($DB->record_exists('local_recertify_log', ['userid' => $new->id, 'action' => 'reset']));
     }
 }

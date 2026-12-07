@@ -132,7 +132,7 @@ function local_recertify_get_scope_cmids(stdClass $schedule): ?array {
 function local_recertify_activity_options(int $courseid): array {
     global $CFG;
 
-    // get_section_name() and the COMPLETION_* constants live in files Moodle does not
+    // Get_section_name() and the COMPLETION_* constants live in files Moodle does not
     // load on every request, so neither can be assumed present just because the caller
     // happens to be an admin page.
     require_once($CFG->dirroot . '/course/lib.php');
@@ -230,7 +230,7 @@ function local_recertify_scope_gates_course_completion(int $courseid, array $cmi
     $params['cid'] = $courseid;
     $params['ctype'] = COMPLETION_CRITERIA_TYPE_ACTIVITY;
 
-    // course_completion_criteria.moduleinstance holds a course_modules id for activity
+    // Course_completion_criteria.moduleinstance holds a course_modules id for activity
     // criteria, despite the name.
     return $DB->record_exists_select(
         'course_completion_criteria',
@@ -462,7 +462,7 @@ function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedu
     $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
     $user = $DB->get_record('user', ['id' => $userid], '*', MUST_EXIST);
 
-    // null for the whole course, or the activities this schedule is limited to.
+    // Null for the whole course, or the activities this schedule is limited to.
     $cmids = local_recertify_get_scope_cmids($schedule);
     $scoped = is_array($cmids);
 

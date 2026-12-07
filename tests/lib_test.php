@@ -387,7 +387,10 @@ final class lib_test extends \advanced_testcase {
 
         // The relative schedule is unchanged: it still resets on the enrolment anniversary.
         $relative = $this->schedule(['scheduletype' => 'relative', 'intervalmonths' => 12]);
-        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_last_due_reset_time($relative, $timestart, $now, $completed)));
+        $this->assertSame(
+            '2026-12-04',
+            date('Y-m-d', local_recertify_last_due_reset_time($relative, $timestart, $now, $completed))
+        );
     }
 
     /**
@@ -401,11 +404,16 @@ final class lib_test extends \advanced_testcase {
 
         $soon = mktime(12, 0, 0, 12, 10, 2026);
         $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $soon, 0, $lastreset));
-        $this->assertSame('2027-12-04', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, 0, $lastreset)));
+        $this->assertSame(
+            '2027-12-04',
+            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, 0, $lastreset))
+        );
 
         // Completing again after the reset moves the anchor to the new completion.
         $recompleted = mktime(9, 0, 0, 1, 15, 2027);
-        $this->assertSame('2028-01-15',
-            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, $recompleted, $lastreset)));
+        $this->assertSame(
+            '2028-01-15',
+            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, $recompleted, $lastreset))
+        );
     }
 }

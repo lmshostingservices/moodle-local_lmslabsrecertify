@@ -70,7 +70,7 @@ class process_recertification extends scheduled_task {
                 continue;
             }
 
-            // course_completions is joined for the 'completion' schedule type, which
+            // Course_completions is joined for the 'completion' schedule type, which
             // measures from the learner's own completion date. At most one row exists per
             // user and course, so the join cannot multiply enrolment rows.
             //

@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Capability definitions for local_recertify.
+ * Capability definitions for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,13 +25,13 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-    'local/recertify:manage' => [
+    'local/lmslabsrecertify:manage' => [
         'riskbitmask'  => RISK_DATALOSS,
         'captype'      => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => ['manager' => CAP_ALLOW],
     ],
-    'local/recertify:viewlog' => [
+    'local/lmslabsrecertify:viewlog' => [
         'captype'      => 'read',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => ['manager' => CAP_ALLOW],

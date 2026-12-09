@@ -17,20 +17,20 @@
 /**
  * Tests for limiting a reset to selected activities.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify;
+namespace local_lmslabsrecertify;
 
 /**
  * Covers the activity scope added in 1.3.0.
  *
- * @covers ::local_recertify_reset_user
- * @covers ::local_recertify_get_scope_cmids
- * @covers ::local_recertify_module_instances
- * @covers ::local_recertify_scope_gates_course_completion
+ * @covers ::local_lmslabsrecertify_reset_user
+ * @covers ::local_lmslabsrecertify_get_scope_cmids
+ * @covers ::local_lmslabsrecertify_module_instances
+ * @covers ::local_lmslabsrecertify_scope_gates_course_completion
  */
 final class scope_test extends \advanced_testcase {
     /** @var \stdClass Course under test. */
@@ -52,7 +52,7 @@ final class scope_test extends \advanced_testcase {
         global $CFG, $DB;
 
         parent::setUp();
-        require_once($CFG->dirroot . '/local/recertify/lib.php');
+        require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
         $this->resetAfterTest(true);
 
         $gen = $this->getDataGenerator();
@@ -94,7 +94,7 @@ final class scope_test extends \advanced_testcase {
     protected function create_schedule(array $overrides = [], array $cmids = []): \stdClass {
         global $DB;
 
-        $id = $DB->insert_record('local_recertify_schedule', (object)array_merge([
+        $id = $DB->insert_record('local_lmslabsrecertify_schedule', (object)array_merge([
             'courseid' => $this->course->id,
             'enabled' => 1,
             'scheduletype' => 'relative',
@@ -112,13 +112,13 @@ final class scope_test extends \advanced_testcase {
         ], $overrides));
 
         foreach ($cmids as $cmid) {
-            $DB->insert_record('local_recertify_schedule_cm', (object)[
+            $DB->insert_record('local_lmslabsrecertify_schedule_cm', (object)[
                 'scheduleid' => $id,
                 'cmid' => $cmid,
             ]);
         }
 
-        return $DB->get_record('local_recertify_schedule', ['id' => $id], '*', MUST_EXIST);
+        return $DB->get_record('local_lmslabsrecertify_schedule', ['id' => $id], '*', MUST_EXIST);
     }
 
     /**
@@ -145,7 +145,7 @@ final class scope_test extends \advanced_testcase {
             [$this->targetcm->cmid]
         );
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertFalse($this->has_completion((int)$this->targetcm->cmid));
         $this->assertTrue($this->has_completion((int)$this->othercm->cmid));
@@ -157,7 +157,7 @@ final class scope_test extends \advanced_testcase {
     public function test_all_scope_is_unchanged_behaviour(): void {
         $schedule = $this->create_schedule();
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertFalse($this->has_completion((int)$this->targetcm->cmid));
         $this->assertFalse($this->has_completion((int)$this->othercm->cmid));
@@ -176,7 +176,7 @@ final class scope_test extends \advanced_testcase {
             [$this->targetcm->cmid]
         );
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertTrue($DB->record_exists('course_completions', [
             'userid' => $this->user->id,
@@ -208,7 +208,7 @@ final class scope_test extends \advanced_testcase {
             'timecompleted' => time(),
         ]);
 
-        $this->assertTrue(local_recertify_scope_gates_course_completion(
+        $this->assertTrue(local_lmslabsrecertify_scope_gates_course_completion(
             (int)$this->course->id,
             [(int)$this->targetcm->cmid]
         ));
@@ -218,7 +218,7 @@ final class scope_test extends \advanced_testcase {
             [$this->targetcm->cmid]
         );
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertFalse($DB->record_exists('course_completions', [
             'userid' => $this->user->id,
@@ -247,9 +247,9 @@ final class scope_test extends \advanced_testcase {
         // Simulate the activity having been deleted without the observer running.
         $DB->delete_records('course_modules', ['id' => $this->targetcm->cmid]);
 
-        $this->assertSame([], local_recertify_get_scope_cmids($schedule));
+        $this->assertSame([], local_lmslabsrecertify_get_scope_cmids($schedule));
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertTrue($this->has_completion((int)$this->othercm->cmid));
         $this->assertTrue($DB->record_exists('course_completions', [
@@ -265,18 +265,18 @@ final class scope_test extends \advanced_testcase {
         global $DB;
 
         $schedule = $this->create_schedule();
-        $this->assertNull(local_recertify_get_scope_cmids($schedule));
+        $this->assertNull(local_lmslabsrecertify_get_scope_cmids($schedule));
 
         // The same schedule is reused rather than creating a second one: a course may
         // only ever have one schedule, enforced by a unique index on courseid.
-        $DB->set_field('local_recertify_schedule', 'activityscope', 'selected', ['id' => $schedule->id]);
-        $DB->insert_record('local_recertify_schedule_cm', (object)[
+        $DB->set_field('local_lmslabsrecertify_schedule', 'activityscope', 'selected', ['id' => $schedule->id]);
+        $DB->insert_record('local_lmslabsrecertify_schedule_cm', (object)[
             'scheduleid' => $schedule->id,
             'cmid' => $this->targetcm->cmid,
         ]);
 
-        $scoped = $DB->get_record('local_recertify_schedule', ['id' => $schedule->id], '*', MUST_EXIST);
-        $this->assertSame([(int)$this->targetcm->cmid], local_recertify_get_scope_cmids($scoped));
+        $scoped = $DB->get_record('local_lmslabsrecertify_schedule', ['id' => $schedule->id], '*', MUST_EXIST);
+        $this->assertSame([(int)$this->targetcm->cmid], local_lmslabsrecertify_get_scope_cmids($scoped));
     }
 
     /**
@@ -287,15 +287,15 @@ final class scope_test extends \advanced_testcase {
         $quiz1 = $gen->create_module('quiz', ['course' => $this->course->id]);
         $quiz2 = $gen->create_module('quiz', ['course' => $this->course->id]);
 
-        $all = local_recertify_module_instances((int)$this->course->id, null, 'quiz');
+        $all = local_lmslabsrecertify_module_instances((int)$this->course->id, null, 'quiz');
         sort($all);
         $this->assertSame([(int)$quiz1->id, (int)$quiz2->id], $all);
 
-        $scoped = local_recertify_module_instances((int)$this->course->id, [(int)$quiz2->cmid], 'quiz');
+        $scoped = local_lmslabsrecertify_module_instances((int)$this->course->id, [(int)$quiz2->cmid], 'quiz');
         $this->assertSame([(int)$quiz2->id], $scoped);
 
         // A scope naming no quizzes must wipe no quizzes.
-        $pagesonly = local_recertify_module_instances(
+        $pagesonly = local_lmslabsrecertify_module_instances(
             (int)$this->course->id,
             [(int)$this->targetcm->cmid],
             'quiz'
@@ -314,14 +314,14 @@ final class scope_test extends \advanced_testcase {
             'completion' => COMPLETION_TRACKING_NONE,
         ]);
 
-        $options = local_recertify_activity_options((int)$this->course->id);
+        $options = local_lmslabsrecertify_activity_options((int)$this->course->id);
 
         // Both completion-tracked pages and the untracked quiz are offered.
         $this->assertArrayHasKey($this->targetcm->cmid, $options);
         $this->assertArrayHasKey($this->othercm->cmid, $options);
         $this->assertArrayHasKey($untracked->cmid, $options);
 
-        $flag = get_string('activitynotracking', 'local_recertify');
+        $flag = get_string('activitynotracking', 'local_lmslabsrecertify');
         $this->assertStringContainsString($flag, $options[$untracked->cmid]);
         $this->assertStringNotContainsString($flag, $options[$this->targetcm->cmid]);
         $this->assertStringContainsString('Fire safety test', $options[$untracked->cmid]);
@@ -336,15 +336,15 @@ final class scope_test extends \advanced_testcase {
     public function test_schedule_form_builds_in_both_modes(): void {
         global $PAGE;
 
-        $PAGE->set_url('/local/recertify/edit.php');
+        $PAGE->set_url('/local/lmslabsrecertify/edit.php');
 
-        $createform = new \local_recertify\form\schedule_form(null, []);
+        $createform = new \local_lmslabsrecertify\form\schedule_form(null, []);
         $this->assertFalse($this->inner_form($createform)->elementExists('cmids'));
 
-        $editform = new \local_recertify\form\schedule_form(null, [
+        $editform = new \local_lmslabsrecertify\form\schedule_form(null, [
             'id' => 1,
             'coursename' => 'Course',
-            'activities' => local_recertify_activity_options((int)$this->course->id),
+            'activities' => local_lmslabsrecertify_activity_options((int)$this->course->id),
         ]);
         $this->assertTrue($this->inner_form($editform)->elementExists('cmids'));
         $this->assertTrue($this->inner_form($editform)->elementExists('activityscope'));
@@ -397,7 +397,7 @@ final class scope_test extends \advanced_testcase {
             [$target->cmid]
         );
 
-        local_recertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$this->user->id, (int)$this->course->id, $schedule);
 
         $this->assertFalse($DB->record_exists('grade_grades', [
             'itemid' => $items['target']->id,

@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * End-to-end tests for the local_recertify scheduled task.
+ * End-to-end tests for the local_lmslabsrecertify scheduled task.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify\task;
+namespace local_lmslabsrecertify\task;
 
 /**
  * Tests that run the scheduled task against real enrolment and completion records.
@@ -31,7 +31,7 @@ namespace local_recertify\task;
  * real database can show: the join onto course_completions, the null completion date,
  * and the claim that clearing the completion record is what makes the cycle repeat.
  *
- * @covers \local_recertify\task\process_recertification
+ * @covers \local_lmslabsrecertify\task\process_recertification
  */
 final class process_recertification_test extends \advanced_testcase {
     /**
@@ -40,7 +40,7 @@ final class process_recertification_test extends \advanced_testcase {
     public function setUp(): void {
         global $CFG;
         parent::setUp();
-        require_once($CFG->dirroot . '/local/recertify/lib.php');
+        require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
         $this->resetAfterTest(true);
     }
 
@@ -63,7 +63,7 @@ final class process_recertification_test extends \advanced_testcase {
     protected function create_schedule(int $courseid, array $overrides = []): int {
         global $DB;
 
-        return (int)$DB->insert_record('local_recertify_schedule', (object)array_merge([
+        return (int)$DB->insert_record('local_lmslabsrecertify_schedule', (object)array_merge([
             'courseid' => $courseid,
             'enabled' => 1,
             'scheduletype' => 'completion',
@@ -145,14 +145,14 @@ final class process_recertification_test extends \advanced_testcase {
             'course' => $course->id,
         ]));
 
-        $resets = $DB->get_records('local_recertify_log', ['action' => 'reset']);
+        $resets = $DB->get_records('local_lmslabsrecertify_log', ['action' => 'reset']);
         $this->assertCount(1, $resets);
         $this->assertEquals($due->id, reset($resets)->userid);
 
         // The learner has left scope, so a second run is a no-op rather than a second
         // reset. This is the mechanism the schedule type relies on to repeat.
         $this->run_task();
-        $this->assertEquals(1, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertEquals(1, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
     }
 
     /**
@@ -169,12 +169,12 @@ final class process_recertification_test extends \advanced_testcase {
         $this->create_schedule((int)$course->id, ['intervalmonths' => 3]);
 
         $this->run_task();
-        $this->assertEquals(1, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertEquals(1, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
 
         // The learner completes again, inside the retention period: still nothing due.
         $this->mark_completed((int)$user->id, (int)$course->id, strtotime('-1 month'));
         $this->run_task();
-        $this->assertEquals(1, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertEquals(1, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
         $this->assertTrue($DB->record_exists('course_completions', [
             'userid' => $user->id,
             'course' => $course->id,
@@ -189,7 +189,7 @@ final class process_recertification_test extends \advanced_testcase {
             ['userid' => $user->id, 'course' => $course->id]
         );
         $this->run_task();
-        $this->assertEquals(2, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertEquals(2, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
         $this->assertFalse($DB->record_exists('course_completions', [
             'userid' => $user->id,
             'course' => $course->id,
@@ -221,17 +221,17 @@ final class process_recertification_test extends \advanced_testcase {
         $this->assertCount(1, $messages);
         $this->assertEquals($warned->id, $messages[0]->useridto);
 
-        $warnings = $DB->get_records('local_recertify_log', ['action' => 'warned']);
+        $warnings = $DB->get_records('local_lmslabsrecertify_log', ['action' => 'warned']);
         $this->assertCount(1, $warnings);
         $this->assertEquals($warned->id, reset($warnings)->userid);
 
         // Nothing has been reset: the retention period has not elapsed.
-        $this->assertEquals(0, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertEquals(0, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
 
         // The window lasts a fortnight, but the learner is warned only once in it.
         $this->run_task();
         $sink->close();
-        $this->assertEquals(1, $DB->count_records('local_recertify_log', ['action' => 'warned']));
+        $this->assertEquals(1, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'warned']));
     }
 
     /**
@@ -274,7 +274,7 @@ final class process_recertification_test extends \advanced_testcase {
         $this->run_task();
 
         // The reset completed rather than being caught and retried.
-        $reset = $DB->get_record('local_recertify_log', ['action' => 'reset']);
+        $reset = $DB->get_record('local_lmslabsrecertify_log', ['action' => 'reset']);
         $this->assertNotEmpty($reset);
         $this->assertSame('grades', $reset->depth);
 
@@ -310,17 +310,17 @@ final class process_recertification_test extends \advanced_testcase {
         $this->run_task();
 
         $this->assertSame(1, $DB->count_records(
-            'local_recertify_log',
+            'local_lmslabsrecertify_log',
             ['userid' => $overdue->id, 'courseid' => $course->id, 'action' => 'reset']
         ));
         $this->assertFalse($DB->record_exists(
-            'local_recertify_log',
+            'local_lmslabsrecertify_log',
             ['userid' => $completedearly->id, 'action' => 'reset']
         ));
         $this->assertTrue($DB->record_exists(
             'course_completions',
             ['userid' => $completedearly->id, 'course' => $course->id]
         ));
-        $this->assertFalse($DB->record_exists('local_recertify_log', ['userid' => $new->id, 'action' => 'reset']));
+        $this->assertFalse($DB->record_exists('local_lmslabsrecertify_log', ['userid' => $new->id, 'action' => 'reset']));
     }
 }

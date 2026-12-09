@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Library functions for local_recertify.
+ * Library functions for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,18 +27,18 @@
  *
  * @return stdClass
  */
-function local_recertify_get_defaults(): stdClass {
+function local_lmslabsrecertify_get_defaults(): stdClass {
     return (object)[
         'enabled' => 1,
-        'scheduletype' => get_config('local_recertify', 'scheduletype') ?: 'relative',
-        'intervalmonths' => max(1, (int)get_config('local_recertify', 'intervalmonths') ?: 12),
-        'fixeddate' => get_config('local_recertify', 'fixeddate') ?: '01-01',
-        'warningdays' => max(0, (int)get_config('local_recertify', 'warningdays')),
-        'resetdepth' => get_config('local_recertify', 'resetdepth') ?: 'completion',
-        'wipeassignments' => (int)get_config('local_recertify', 'wipeassignments'),
-        'wipequizattempts' => (int)get_config('local_recertify', 'wipequizattempts'),
-        'wipescormtracks' => (int)get_config('local_recertify', 'wipescormtracks'),
-        'notifyonreset' => (int)get_config('local_recertify', 'notifyonreset'),
+        'scheduletype' => get_config('local_lmslabsrecertify', 'scheduletype') ?: 'relative',
+        'intervalmonths' => max(1, (int)get_config('local_lmslabsrecertify', 'intervalmonths') ?: 12),
+        'fixeddate' => get_config('local_lmslabsrecertify', 'fixeddate') ?: '01-01',
+        'warningdays' => max(0, (int)get_config('local_lmslabsrecertify', 'warningdays')),
+        'resetdepth' => get_config('local_lmslabsrecertify', 'resetdepth') ?: 'completion',
+        'wipeassignments' => (int)get_config('local_lmslabsrecertify', 'wipeassignments'),
+        'wipequizattempts' => (int)get_config('local_lmslabsrecertify', 'wipequizattempts'),
+        'wipescormtracks' => (int)get_config('local_lmslabsrecertify', 'wipescormtracks'),
+        'notifyonreset' => (int)get_config('local_lmslabsrecertify', 'notifyonreset'),
     ];
 }
 
@@ -48,7 +48,7 @@ function local_recertify_get_defaults(): stdClass {
  * @param string|null $fixeddate
  * @return array{0: int, 1: int} Month and day.
  */
-function local_recertify_parse_fixeddate(?string $fixeddate): array {
+function local_lmslabsrecertify_parse_fixeddate(?string $fixeddate): array {
     $month = 1;
     $day = 1;
 
@@ -69,7 +69,7 @@ function local_recertify_parse_fixeddate(?string $fixeddate): array {
  * @param stdClass $schedule
  * @return int
  */
-function local_recertify_interval_months(stdClass $schedule): int {
+function local_lmslabsrecertify_interval_months(stdClass $schedule): int {
     return max(1, (int)$schedule->intervalmonths);
 }
 
@@ -87,7 +87,7 @@ function local_recertify_interval_months(stdClass $schedule): int {
  * @param stdClass $schedule The schedule record.
  * @return array|null Course module ids, or null for the whole course.
  */
-function local_recertify_get_scope_cmids(stdClass $schedule): ?array {
+function local_lmslabsrecertify_get_scope_cmids(stdClass $schedule): ?array {
     global $DB;
 
     if (($schedule->activityscope ?? 'all') !== 'selected') {
@@ -99,7 +99,7 @@ function local_recertify_get_scope_cmids(stdClass $schedule): ?array {
     }
 
     $cmids = $DB->get_fieldset_select(
-        'local_recertify_schedule_cm',
+        'local_lmslabsrecertify_schedule_cm',
         'cmid',
         'scheduleid = :sid',
         ['sid' => $schedule->id]
@@ -129,7 +129,7 @@ function local_recertify_get_scope_cmids(stdClass $schedule): ?array {
  * @param int $courseid The course.
  * @return array Course module id => label.
  */
-function local_recertify_activity_options(int $courseid): array {
+function local_lmslabsrecertify_activity_options(int $courseid): array {
     global $CFG;
 
     // Get_section_name() and the COMPLETION_* constants live in files Moodle does not
@@ -162,7 +162,7 @@ function local_recertify_activity_options(int $courseid): array {
             . $cm->get_module_type_name() . ': ' . format_string($cm->name);
 
         if ($cm->completion == COMPLETION_TRACKING_NONE) {
-            $label .= ' ' . get_string('activitynotracking', 'local_recertify');
+            $label .= ' ' . get_string('activitynotracking', 'local_lmslabsrecertify');
         }
 
         $options[$cm->id] = $label;
@@ -175,11 +175,11 @@ function local_recertify_activity_options(int $courseid): array {
  * Return the instance ids of one module type, restricted to a scope if there is one.
  *
  * @param int        $courseid The course.
- * @param array|null $cmids Scope from local_recertify_get_scope_cmids(), null for all.
+ * @param array|null $cmids Scope from local_lmslabsrecertify_get_scope_cmids(), null for all.
  * @param string     $modname Module name, for example 'quiz'.
  * @return array Instance ids.
  */
-function local_recertify_module_instances(int $courseid, ?array $cmids, string $modname): array {
+function local_lmslabsrecertify_module_instances(int $courseid, ?array $cmids, string $modname): array {
     global $DB;
 
     $params = ['cid' => $courseid, 'mod' => $modname];
@@ -217,7 +217,7 @@ function local_recertify_module_instances(int $courseid, ?array $cmids, string $
  * @param array $cmids Selected course module ids.
  * @return bool True if at least one selected activity gates course completion.
  */
-function local_recertify_scope_gates_course_completion(int $courseid, array $cmids): bool {
+function local_lmslabsrecertify_scope_gates_course_completion(int $courseid, array $cmids): bool {
     global $DB, $CFG;
 
     require_once($CFG->libdir . '/completionlib.php');
@@ -254,7 +254,7 @@ function local_recertify_scope_gates_course_completion(int $courseid, array $cmi
  * @param int $lastreset The boundary (resettime) of the learner's most recent reset, 0 if none.
  * @return int Unix timestamp to measure from, or 0 if there is nothing to measure from.
  */
-function local_recertify_lastcompletion_anchor(int $timestart, int $timecompleted, int $lastreset): int {
+function local_lmslabsrecertify_lastcompletion_anchor(int $timestart, int $timecompleted, int $lastreset): int {
     return max(0, $timestart, $timecompleted, $lastreset);
 }
 
@@ -263,7 +263,7 @@ function local_recertify_lastcompletion_anchor(int $timestart, int $timecomplete
  *
  * This is the date an advance warning is sent about. It is always in the future, so it
  * must never be used to decide whether a reset is due; use
- * local_recertify_last_due_reset_time() for that.
+ * local_lmslabsrecertify_last_due_reset_time() for that.
  *
  * @param stdClass $schedule The schedule record.
  * @param int      $timestart The learner's enrolment start timestamp.
@@ -273,7 +273,7 @@ function local_recertify_lastcompletion_anchor(int $timestart, int $timecomplete
  *                 Only the 'lastcompletion' schedule type uses it.
  * @return int Unix timestamp of the next reset, or 0 if none is scheduled.
  */
-function local_recertify_next_reset_time(
+function local_lmslabsrecertify_next_reset_time(
     stdClass $schedule,
     int $timestart,
     ?int $now = null,
@@ -286,11 +286,11 @@ function local_recertify_next_reset_time(
         // One step from the latest of enrolment start, completion and last reset. Once
         // that boundary has passed the reset is due, and the next boundary is only known
         // after the reset (or a new completion) moves the anchor on.
-        $anchor = local_recertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
+        $anchor = local_lmslabsrecertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
         if ($anchor <= 0) {
             return 0;
         }
-        $months = local_recertify_interval_months($schedule);
+        $months = local_lmslabsrecertify_interval_months($schedule);
         $due = strtotime("+{$months} months", $anchor);
         if ($due === false) {
             return 0;
@@ -305,7 +305,7 @@ function local_recertify_next_reset_time(
             return 0;
         }
 
-        $months = local_recertify_interval_months($schedule);
+        $months = local_lmslabsrecertify_interval_months($schedule);
         $due = strtotime("+{$months} months", $timecompleted);
         if ($due === false) {
             return 0;
@@ -318,7 +318,7 @@ function local_recertify_next_reset_time(
     }
 
     if ($schedule->scheduletype === 'fixed') {
-        [$month, $day] = local_recertify_parse_fixeddate($schedule->fixeddate);
+        [$month, $day] = local_lmslabsrecertify_parse_fixeddate($schedule->fixeddate);
         $year = (int)date('Y', $now);
         $ts = make_timestamp($year, $month, $day, 1, 0, 0, 99, true);
         if ($ts <= $now) {
@@ -328,7 +328,7 @@ function local_recertify_next_reset_time(
     }
 
     // Relative schedule: anniversary of the enrolment start date.
-    $months = local_recertify_interval_months($schedule);
+    $months = local_lmslabsrecertify_interval_months($schedule);
     $base = $timestart > 0 ? $timestart : $now;
     $iterations = 0;
 
@@ -355,7 +355,7 @@ function local_recertify_next_reset_time(
  *                 Only the 'lastcompletion' schedule type uses it.
  * @return int Unix timestamp of the last due reset, or 0 if none is due yet.
  */
-function local_recertify_last_due_reset_time(
+function local_lmslabsrecertify_last_due_reset_time(
     stdClass $schedule,
     int $timestart,
     ?int $now = null,
@@ -369,11 +369,11 @@ function local_recertify_last_due_reset_time(
         // if they have not completed the course here (a backdated start date carries an
         // imported completion). A completion part-way through a cycle restarts the clock,
         // so a learner who completes early is never reset straight afterwards.
-        $anchor = local_recertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
+        $anchor = local_lmslabsrecertify_lastcompletion_anchor($timestart, $timecompleted, $lastreset);
         if ($anchor <= 0) {
             return 0;
         }
-        $months = local_recertify_interval_months($schedule);
+        $months = local_lmslabsrecertify_interval_months($schedule);
         $due = strtotime("+{$months} months", $anchor);
         if ($due === false || $due > $now) {
             return 0;
@@ -388,7 +388,7 @@ function local_recertify_last_due_reset_time(
             return 0;
         }
 
-        $months = local_recertify_interval_months($schedule);
+        $months = local_lmslabsrecertify_interval_months($schedule);
         $due = strtotime("+{$months} months", $timecompleted);
         if ($due === false || $due > $now) {
             return 0;
@@ -401,7 +401,7 @@ function local_recertify_last_due_reset_time(
     }
 
     if ($schedule->scheduletype === 'fixed') {
-        [$month, $day] = local_recertify_parse_fixeddate($schedule->fixeddate);
+        [$month, $day] = local_lmslabsrecertify_parse_fixeddate($schedule->fixeddate);
         $year = (int)date('Y', $now);
         $ts = make_timestamp($year, $month, $day, 1, 0, 0, 99, true);
         if ($ts > $now) {
@@ -420,7 +420,7 @@ function local_recertify_last_due_reset_time(
         return 0;
     }
 
-    $months = local_recertify_interval_months($schedule);
+    $months = local_lmslabsrecertify_interval_months($schedule);
     $last = 0;
     $base = $timestart;
     $iterations = 0;
@@ -453,7 +453,7 @@ function local_recertify_last_due_reset_time(
  * @param int      $courseid The target course.
  * @param stdClass $schedule The schedule record (depth and wipe options).
  */
-function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedule): void {
+function local_lmslabsrecertify_reset_user(int $userid, int $courseid, stdClass $schedule): void {
     global $DB, $CFG;
 
     require_once($CFG->libdir . '/completionlib.php');
@@ -463,7 +463,7 @@ function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedu
     $user = $DB->get_record('user', ['id' => $userid], '*', MUST_EXIST);
 
     // Null for the whole course, or the activities this schedule is limited to.
-    $cmids = local_recertify_get_scope_cmids($schedule);
+    $cmids = local_lmslabsrecertify_get_scope_cmids($schedule);
     $scoped = is_array($cmids);
 
     if ($scoped && !$cmids) {
@@ -482,7 +482,7 @@ function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedu
     // A full wipe must happen before completion is cleared, because deleting attempts
     // can itself write completion state back.
     if ($schedule->resetdepth === 'full') {
-        local_recertify_wipe_activity_data($user, $course, $schedule, $cmids);
+        local_lmslabsrecertify_wipe_activity_data($user, $course, $schedule, $cmids);
     }
 
     // Completion state. Handled directly because core has no per-user course
@@ -597,8 +597,8 @@ function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedu
 
     // Course completion is revoked for a whole-course reset, and for a scoped reset only
     // when one of the selected activities actually gates it. See
-    // local_recertify_scope_gates_course_completion() for why both halves matter.
-    if (!$scoped || local_recertify_scope_gates_course_completion($courseid, $cmids)) {
+    // local_lmslabsrecertify_scope_gates_course_completion() for why both halves matter.
+    if (!$scoped || local_lmslabsrecertify_scope_gates_course_completion($courseid, $cmids)) {
         $DB->delete_records('course_completions', ['userid' => $userid, 'course' => $courseid]);
     }
 
@@ -617,7 +617,7 @@ function local_recertify_reset_user(int $userid, int $courseid, stdClass $schedu
  * @param stdClass   $schedule The schedule record.
  * @param array|null $cmids Activities to limit the wipe to, or null for the whole course.
  */
-function local_recertify_wipe_activity_data(
+function local_lmslabsrecertify_wipe_activity_data(
     stdClass $user,
     stdClass $course,
     stdClass $schedule,
@@ -629,7 +629,7 @@ function local_recertify_wipe_activity_data(
         require_once($CFG->dirroot . '/mod/quiz/lib.php');
         require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
-        $quizids = local_recertify_module_instances((int)$course->id, $cmids, 'quiz');
+        $quizids = local_lmslabsrecertify_module_instances((int)$course->id, $cmids, 'quiz');
         foreach ($quizids as $quizid) {
             try {
                 $quizobj = \mod_quiz\quiz_settings::create((int)$quizid);
@@ -637,7 +637,7 @@ function local_recertify_wipe_activity_data(
                 quiz_delete_user_attempts($quizobj, $user);
                 quiz_update_grades($quizobj->get_quiz(), $user->id);
             } catch (Throwable $e) {
-                debugging('local_recertify: could not reset quiz ' . $quizid . ' for user '
+                debugging('local_lmslabsrecertify: could not reset quiz ' . $quizid . ' for user '
                     . $user->id . ': ' . $e->getMessage(), DEBUG_NORMAL);
             }
         }
@@ -646,7 +646,7 @@ function local_recertify_wipe_activity_data(
     if (!empty($schedule->wipeassignments)) {
         require_once($CFG->dirroot . '/mod/assign/locallib.php');
 
-        $assignids = local_recertify_module_instances((int)$course->id, $cmids, 'assign');
+        $assignids = local_lmslabsrecertify_module_instances((int)$course->id, $cmids, 'assign');
         foreach ($assignids as $assignid) {
             try {
                 $cm = get_coursemodule_from_instance('assign', $assignid, $course->id, false, MUST_EXIST);
@@ -700,7 +700,7 @@ function local_recertify_wipe_activity_data(
 
                 assign_update_grades($assign->get_instance(), $user->id);
             } catch (Throwable $e) {
-                debugging('local_recertify: could not reset assignment ' . $assignid . ' for user '
+                debugging('local_lmslabsrecertify: could not reset assignment ' . $assignid . ' for user '
                     . $user->id . ': ' . $e->getMessage(), DEBUG_NORMAL);
             }
         }
@@ -713,14 +713,14 @@ function local_recertify_wipe_activity_data(
         // The API is used rather than deleting rows directly, because the SCORM tracking
         // schema changed in Moodle 5.0: scorm_scoes_track was replaced by scorm_attempt
         // and scorm_scoes_value. scorm_delete_tracks() handles both layouts.
-        $scormids = local_recertify_module_instances((int)$course->id, $cmids, 'scorm');
+        $scormids = local_lmslabsrecertify_module_instances((int)$course->id, $cmids, 'scorm');
         foreach ($scormids as $scormid) {
             try {
                 scorm_delete_tracks((int)$scormid, null, (int)$user->id);
                 $scorm = $DB->get_record('scorm', ['id' => $scormid], '*', MUST_EXIST);
                 scorm_update_grades($scorm, $user->id);
             } catch (Throwable $e) {
-                debugging('local_recertify: could not reset SCORM ' . $scormid . ' for user '
+                debugging('local_lmslabsrecertify: could not reset SCORM ' . $scormid . ' for user '
                     . $user->id . ': ' . $e->getMessage(), DEBUG_NORMAL);
             }
         }
@@ -749,7 +749,7 @@ function local_recertify_wipe_activity_data(
  *                   clears it. Null when they had none.
  * @return bool True if a row was written, false if one already existed for this cycle.
  */
-function local_recertify_log(
+function local_lmslabsrecertify_log(
     int $scheduleid,
     int $courseid,
     int $userid,
@@ -762,7 +762,7 @@ function local_recertify_log(
 ): bool {
     global $DB;
 
-    if (!get_config('local_recertify', 'enableauditlog') && $action === 'reset') {
+    if (!get_config('local_lmslabsrecertify', 'enableauditlog') && $action === 'reset') {
         // The audit log can be switched off, but cycle bookkeeping still needs the row,
         // so only the optional detail is dropped, never the row itself. The completion
         // snapshot is deliberately not covered by that setting: it is the training
@@ -770,7 +770,7 @@ function local_recertify_log(
         $depth = '';
     }
 
-    $existing = $DB->record_exists('local_recertify_log', [
+    $existing = $DB->record_exists('local_lmslabsrecertify_log', [
         'userid' => $userid,
         'courseid' => $courseid,
         'action' => $action,
@@ -780,7 +780,7 @@ function local_recertify_log(
         return false;
     }
 
-    $DB->insert_record('local_recertify_log', (object)[
+    $DB->insert_record('local_lmslabsrecertify_log', (object)[
         'scheduleid' => $scheduleid,
         'courseid' => $courseid,
         'userid' => $userid,

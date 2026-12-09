@@ -17,7 +17,7 @@
 /**
  * CSV export of the recertification audit log.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,11 +27,11 @@ require_once($CFG->libdir . '/csvlib.class.php');
 
 require_login();
 $context = context_system::instance();
-require_capability('local/recertify:viewlog', $context);
+require_capability('local/lmslabsrecertify:viewlog', $context);
 require_sesskey();
 
 $PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/local/recertify/export.php'));
+$PAGE->set_url(new moodle_url('/local/lmslabsrecertify/export.php'));
 
 $filename = 'recertify-auditlog-' . userdate(time(), '%Y%m%d-%H%M');
 $csv = new csv_export_writer();
@@ -40,16 +40,16 @@ $csv->set_filename($filename);
 $header = [
     get_string('time'),
     get_string('course'),
-    get_string('courseid', 'local_recertify'),
+    get_string('courseid', 'local_lmslabsrecertify'),
     get_string('user'),
-    get_string('userid', 'local_recertify'),
+    get_string('userid', 'local_lmslabsrecertify'),
     get_string('email'),
-    get_string('action', 'local_recertify'),
-    get_string('resetdepth', 'local_recertify'),
-    get_string('trigger', 'local_recertify'),
-    get_string('cycledate', 'local_recertify'),
-    get_string('completedon', 'local_recertify'),
-    get_string('finalgrade', 'local_recertify'),
+    get_string('action', 'local_lmslabsrecertify'),
+    get_string('resetdepth', 'local_lmslabsrecertify'),
+    get_string('trigger', 'local_lmslabsrecertify'),
+    get_string('cycledate', 'local_lmslabsrecertify'),
+    get_string('completedon', 'local_lmslabsrecertify'),
+    get_string('finalgrade', 'local_lmslabsrecertify'),
 ];
 $csv->add_data($header);
 
@@ -65,7 +65,7 @@ $sql = "SELECT l.*,
                u.email,
                c.shortname
                {$nameselects}
-          FROM {local_recertify_log} l
+          FROM {local_lmslabsrecertify_log} l
      LEFT JOIN {user} u ON u.id = l.userid
      LEFT JOIN {course} c ON c.id = l.courseid
       ORDER BY l.timecreated DESC";
@@ -79,8 +79,8 @@ foreach ($rs as $log) {
         $log->firstname !== null ? fullname($log) : '',
         $log->userid,
         $log->email ?? '',
-        get_string('log_' . $log->action, 'local_recertify'),
-        $log->depth !== '' ? get_string('resetdepth_' . $log->depth, 'local_recertify') : '',
+        get_string('log_' . $log->action, 'local_lmslabsrecertify'),
+        $log->depth !== '' ? get_string('resetdepth_' . $log->depth, 'local_lmslabsrecertify') : '',
         $log->triggertype,
         $log->resettime ? userdate($log->resettime) : '',
         !empty($log->completiontime) ? userdate($log->completiontime) : '',

@@ -17,12 +17,12 @@
 /**
  * Admin text setting with a caller-supplied validator.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify\admin;
+namespace local_lmslabsrecertify\admin;
 
 defined('MOODLE_INTERNAL') || die();
 

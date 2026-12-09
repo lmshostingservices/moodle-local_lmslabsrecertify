@@ -15,21 +15,21 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Unit tests for local_recertify scheduling and logging.
+ * Unit tests for local_lmslabsrecertify scheduling and logging.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify;
+namespace local_lmslabsrecertify;
 
 /**
  * Tests for the recertification date logic and the audit log.
  *
- * @covers ::local_recertify_next_reset_time
- * @covers ::local_recertify_last_due_reset_time
- * @covers ::local_recertify_log
+ * @covers ::local_lmslabsrecertify_next_reset_time
+ * @covers ::local_lmslabsrecertify_last_due_reset_time
+ * @covers ::local_lmslabsrecertify_log
  */
 final class lib_test extends \advanced_testcase {
     /**
@@ -38,7 +38,7 @@ final class lib_test extends \advanced_testcase {
     public function setUp(): void {
         global $CFG;
         parent::setUp();
-        require_once($CFG->dirroot . '/local/recertify/lib.php');
+        require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
         $this->resetAfterTest(true);
     }
 
@@ -80,7 +80,7 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['intervalmonths' => 12]);
 
-        $due = local_recertify_last_due_reset_time($schedule, $timestart, $now);
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now);
         $this->assertGreaterThan(0, $due, 'A reset should be due after three annual cycles');
         $this->assertLessThanOrEqual($now, $due, 'The due boundary must be in the past');
 
@@ -88,7 +88,7 @@ final class lib_test extends \advanced_testcase {
         $this->assertEquals(mktime(12, 0, 0, 8, 29, 2026), $due);
 
         // And the next one is a year later, in the future.
-        $next = local_recertify_next_reset_time($schedule, $timestart, $now);
+        $next = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now);
         $this->assertGreaterThan($now, $next);
     }
 
@@ -99,7 +99,7 @@ final class lib_test extends \advanced_testcase {
         $now = time();
         $schedule = $this->schedule(['intervalmonths' => 12]);
 
-        $due = local_recertify_last_due_reset_time($schedule, $now - DAYSECS, $now);
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $now - DAYSECS, $now);
         $this->assertSame(0, $due);
     }
 
@@ -108,7 +108,7 @@ final class lib_test extends \advanced_testcase {
      */
     public function test_relative_without_timestart_is_not_due(): void {
         $schedule = $this->schedule(['intervalmonths' => 12]);
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, 0, time()));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, 0, time()));
     }
 
     /**
@@ -123,12 +123,12 @@ final class lib_test extends \advanced_testcase {
         $schedule = $this->schedule(['intervalmonths' => 0]);
 
         // The interval is clamped to a minimum of one month.
-        $this->assertSame(1, local_recertify_interval_months($schedule));
+        $this->assertSame(1, local_lmslabsrecertify_interval_months($schedule));
 
-        $due = local_recertify_last_due_reset_time($schedule, $timestart, $now);
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now);
         $this->assertGreaterThan(0, $due);
 
-        $next = local_recertify_next_reset_time($schedule, $timestart, $now);
+        $next = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now);
         $this->assertGreaterThan($now, $next);
     }
 
@@ -141,11 +141,11 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['scheduletype' => 'fixed', 'fixeddate' => '07-01']);
 
-        $due = local_recertify_last_due_reset_time($schedule, $timestart, $now);
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now);
         $this->assertLessThanOrEqual($now, $due);
         $this->assertSame('2026-07-01', date('Y-m-d', $due));
 
-        $next = local_recertify_next_reset_time($schedule, $timestart, $now);
+        $next = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now);
         $this->assertGreaterThan($now, $next);
         $this->assertSame('2027-07-01', date('Y-m-d', $next));
     }
@@ -159,7 +159,7 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['scheduletype' => 'fixed', 'fixeddate' => '07-01']);
 
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $now));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now));
     }
 
     /**
@@ -172,11 +172,11 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['scheduletype' => 'completion', 'intervalmonths' => 3]);
 
-        $due = local_recertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted);
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted);
         $this->assertSame('2026-08-01', date('Y-m-d', $due));
 
         // The boundary has passed, so there is no upcoming one to warn about.
-        $this->assertSame(0, local_recertify_next_reset_time($schedule, $timestart, $now, $timecompleted));
+        $this->assertSame(0, local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now, $timecompleted));
     }
 
     /**
@@ -189,9 +189,9 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['scheduletype' => 'completion', 'intervalmonths' => 3]);
 
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted));
 
-        $next = local_recertify_next_reset_time($schedule, $timestart, $now, $timecompleted);
+        $next = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now, $timecompleted);
         $this->assertGreaterThan($now, $next);
         $this->assertSame('2026-10-01', date('Y-m-d', $next));
     }
@@ -208,8 +208,8 @@ final class lib_test extends \advanced_testcase {
 
         $schedule = $this->schedule(['scheduletype' => 'completion', 'intervalmonths' => 3]);
 
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $now, 0));
-        $this->assertSame(0, local_recertify_next_reset_time($schedule, $timestart, $now, 0));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now, 0));
+        $this->assertSame(0, local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now, 0));
     }
 
     /**
@@ -222,9 +222,9 @@ final class lib_test extends \advanced_testcase {
         $schedule = $this->schedule(['scheduletype' => 'completion', 'intervalmonths' => 0]);
 
         // Clamped to one month, so a learner who completed nine days ago is not yet due.
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, 0, $now, $timecompleted));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, 0, $now, $timecompleted));
 
-        $next = local_recertify_next_reset_time($schedule, 0, $now, $timecompleted);
+        $next = local_lmslabsrecertify_next_reset_time($schedule, 0, $now, $timecompleted);
         $this->assertSame('2026-09-20', date('Y-m-d', $next));
     }
 
@@ -232,10 +232,10 @@ final class lib_test extends \advanced_testcase {
      * A malformed fixed date falls back to 1 January rather than producing a bad timestamp.
      */
     public function test_fixeddate_parsing(): void {
-        $this->assertSame([1, 1], local_recertify_parse_fixeddate(null));
-        $this->assertSame([1, 1], local_recertify_parse_fixeddate('nonsense'));
-        $this->assertSame([7, 1], local_recertify_parse_fixeddate('07-01'));
-        $this->assertSame([12, 31], local_recertify_parse_fixeddate('12-31'));
+        $this->assertSame([1, 1], local_lmslabsrecertify_parse_fixeddate(null));
+        $this->assertSame([1, 1], local_lmslabsrecertify_parse_fixeddate('nonsense'));
+        $this->assertSame([7, 1], local_lmslabsrecertify_parse_fixeddate('07-01'));
+        $this->assertSame([12, 31], local_lmslabsrecertify_parse_fixeddate('12-31'));
     }
 
     /**
@@ -249,19 +249,19 @@ final class lib_test extends \advanced_testcase {
 
         $cycle = mktime(12, 0, 0, 1, 1, 2026);
 
-        $this->assertTrue(local_recertify_log(1, 2, 3, 'completion', 'reset', $cycle));
-        $this->assertFalse(local_recertify_log(1, 2, 3, 'completion', 'reset', $cycle));
-        $this->assertEquals(1, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertTrue(local_lmslabsrecertify_log(1, 2, 3, 'completion', 'reset', $cycle));
+        $this->assertFalse(local_lmslabsrecertify_log(1, 2, 3, 'completion', 'reset', $cycle));
+        $this->assertEquals(1, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
 
         // A different cycle is a separate row.
-        $this->assertTrue(local_recertify_log(1, 2, 3, 'completion', 'reset', $cycle + YEARSECS));
-        $this->assertEquals(2, $DB->count_records('local_recertify_log', ['action' => 'reset']));
+        $this->assertTrue(local_lmslabsrecertify_log(1, 2, 3, 'completion', 'reset', $cycle + YEARSECS));
+        $this->assertEquals(2, $DB->count_records('local_lmslabsrecertify_log', ['action' => 'reset']));
 
         // Warnings are tracked separately from resets.
-        $this->assertTrue(local_recertify_log(1, 2, 3, '', 'warned', $cycle));
-        $this->assertFalse(local_recertify_log(1, 2, 3, '', 'warned', $cycle));
+        $this->assertTrue(local_lmslabsrecertify_log(1, 2, 3, '', 'warned', $cycle));
+        $this->assertFalse(local_lmslabsrecertify_log(1, 2, 3, '', 'warned', $cycle));
 
-        $record = $DB->get_record('local_recertify_log', ['action' => 'warned']);
+        $record = $DB->get_record('local_lmslabsrecertify_log', ['action' => 'warned']);
         $this->assertSame('scheduled', $record->triggertype);
     }
 
@@ -284,7 +284,7 @@ final class lib_test extends \advanced_testcase {
         ]);
 
         $schedule = $this->schedule(['courseid' => $course->id, 'resetdepth' => 'completion']);
-        local_recertify_reset_user((int)$user->id, (int)$course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$user->id, (int)$course->id, $schedule);
 
         $this->assertFalse($DB->record_exists('course_completions', [
             'userid' => $user->id,
@@ -337,7 +337,7 @@ final class lib_test extends \advanced_testcase {
         ]);
 
         $schedule = $this->schedule(['courseid' => $course->id, 'resetdepth' => 'grades']);
-        local_recertify_reset_user((int)$user->id, (int)$course->id, $schedule);
+        local_lmslabsrecertify_reset_user((int)$user->id, (int)$course->id, $schedule);
 
         // The regrade that follows the delete can recreate empty rows for course totals,
         // so this asserts that no actual grade survives rather than that no row does.
@@ -365,11 +365,12 @@ final class lib_test extends \advanced_testcase {
         $timestart = mktime(0, 0, 0, 12, 4, 2025);
 
         $before = mktime(12, 0, 0, 11, 30, 2026);
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $before, 0));
-        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $before, 0)));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $before, 0));
+        $this->assertSame('2026-12-04', date('Y-m-d', local_lmslabsrecertify_next_reset_time($schedule, $timestart, $before, 0)));
 
         $after = mktime(12, 0, 0, 12, 5, 2026);
-        $this->assertSame('2026-12-04', date('Y-m-d', local_recertify_last_due_reset_time($schedule, $timestart, $after, 0)));
+        $due = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $after, 0);
+        $this->assertSame('2026-12-04', date('Y-m-d', $due));
     }
 
     /**
@@ -382,14 +383,15 @@ final class lib_test extends \advanced_testcase {
         $now = mktime(12, 0, 0, 12, 5, 2026);
 
         $schedule = $this->schedule(['scheduletype' => 'lastcompletion', 'intervalmonths' => 12]);
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $now, $completed));
-        $this->assertSame('2027-11-05', date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $now, $completed)));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now, $completed));
+        $next = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now, $completed);
+        $this->assertSame('2027-11-05', date('Y-m-d', $next));
 
         // The relative schedule is unchanged: it still resets on the enrolment anniversary.
         $relative = $this->schedule(['scheduletype' => 'relative', 'intervalmonths' => 12]);
         $this->assertSame(
             '2026-12-04',
-            date('Y-m-d', local_recertify_last_due_reset_time($relative, $timestart, $now, $completed))
+            date('Y-m-d', local_lmslabsrecertify_last_due_reset_time($relative, $timestart, $now, $completed))
         );
     }
 
@@ -403,17 +405,17 @@ final class lib_test extends \advanced_testcase {
         $lastreset = mktime(0, 0, 0, 12, 4, 2026);
 
         $soon = mktime(12, 0, 0, 12, 10, 2026);
-        $this->assertSame(0, local_recertify_last_due_reset_time($schedule, $timestart, $soon, 0, $lastreset));
+        $this->assertSame(0, local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $soon, 0, $lastreset));
         $this->assertSame(
             '2027-12-04',
-            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, 0, $lastreset))
+            date('Y-m-d', local_lmslabsrecertify_next_reset_time($schedule, $timestart, $soon, 0, $lastreset))
         );
 
         // Completing again after the reset moves the anchor to the new completion.
         $recompleted = mktime(9, 0, 0, 1, 15, 2027);
         $this->assertSame(
             '2028-01-15',
-            date('Y-m-d', local_recertify_next_reset_time($schedule, $timestart, $soon, $recompleted, $lastreset))
+            date('Y-m-d', local_lmslabsrecertify_next_reset_time($schedule, $timestart, $soon, $recompleted, $lastreset))
         );
     }
 }

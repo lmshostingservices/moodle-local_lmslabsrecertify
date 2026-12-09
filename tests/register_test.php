@@ -17,14 +17,14 @@
 /**
  * Tests for the training record captured at reset time.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify;
+namespace local_lmslabsrecertify;
 
-use local_recertify\task\process_recertification;
+use local_lmslabsrecertify\task\process_recertification;
 
 /**
  * Covers the completion date and final grade recorded in the audit log in 1.4.0.
@@ -32,8 +32,8 @@ use local_recertify\task\process_recertification;
  * The point of this feature is that the record outlives the data it describes, so most
  * of these tests assert on what is still there after the reset has destroyed the source.
  *
- * @covers ::local_recertify_log
- * @covers \local_recertify\task\process_recertification
+ * @covers ::local_lmslabsrecertify_log
+ * @covers \local_lmslabsrecertify\task\process_recertification
  */
 final class register_test extends \advanced_testcase {
     /** @var \stdClass Course under test. */
@@ -49,7 +49,7 @@ final class register_test extends \advanced_testcase {
         global $CFG;
 
         parent::setUp();
-        require_once($CFG->dirroot . '/local/recertify/lib.php');
+        require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
         $this->resetAfterTest(true);
 
         $gen = $this->getDataGenerator();
@@ -102,7 +102,7 @@ final class register_test extends \advanced_testcase {
     protected function create_schedule(array $overrides = []): int {
         global $DB;
 
-        return (int)$DB->insert_record('local_recertify_schedule', (object)array_merge([
+        return (int)$DB->insert_record('local_lmslabsrecertify_schedule', (object)array_merge([
             'courseid' => $this->course->id,
             'enabled' => 1,
             'scheduletype' => 'completion',
@@ -148,7 +148,7 @@ final class register_test extends \advanced_testcase {
         ]));
 
         // The record of it is not.
-        $log = $DB->get_record('local_recertify_log', [
+        $log = $DB->get_record('local_lmslabsrecertify_log', [
             'userid' => $this->user->id,
             'action' => 'reset',
         ], '*', MUST_EXIST);
@@ -169,7 +169,7 @@ final class register_test extends \advanced_testcase {
     public function test_record_kept_even_when_audit_detail_disabled(): void {
         global $DB;
 
-        set_config('enableauditlog', 0, 'local_recertify');
+        set_config('enableauditlog', 0, 'local_lmslabsrecertify');
 
         $completed = strtotime('-4 months');
         $this->give_completion($completed, 72.5);
@@ -177,7 +177,7 @@ final class register_test extends \advanced_testcase {
 
         $this->run_task();
 
-        $log = $DB->get_record('local_recertify_log', [
+        $log = $DB->get_record('local_lmslabsrecertify_log', [
             'userid' => $this->user->id,
             'action' => 'reset',
         ], '*', MUST_EXIST);
@@ -212,7 +212,7 @@ final class register_test extends \advanced_testcase {
 
         $this->run_task();
 
-        $log = $DB->get_record('local_recertify_log', [
+        $log = $DB->get_record('local_lmslabsrecertify_log', [
             'userid' => $this->user->id,
             'action' => 'reset',
         ], '*', MUST_EXIST);
@@ -235,7 +235,7 @@ final class register_test extends \advanced_testcase {
         $this->run_task();
         $sink->close();
 
-        $log = $DB->get_record('local_recertify_log', [
+        $log = $DB->get_record('local_lmslabsrecertify_log', [
             'userid' => $this->user->id,
             'action' => 'warned',
         ], '*', MUST_EXIST);
@@ -272,7 +272,7 @@ final class register_test extends \advanced_testcase {
 
         $this->run_task();
 
-        $log = $DB->get_record('local_recertify_log', [
+        $log = $DB->get_record('local_lmslabsrecertify_log', [
             'userid' => $this->user->id,
             'action' => 'reset',
         ], '*', MUST_EXIST);

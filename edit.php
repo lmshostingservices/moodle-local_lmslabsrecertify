@@ -17,54 +17,54 @@
 /**
  * Add or edit a recertification schedule.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
-require_once($CFG->dirroot . '/local/recertify/lib.php');
+require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
 
 require_login();
-admin_externalpage_setup('local_recertify_manage');
+admin_externalpage_setup('local_lmslabsrecertify_manage');
 
 $context = context_system::instance();
-require_capability('local/recertify:manage', $context);
+require_capability('local/lmslabsrecertify:manage', $context);
 
 $id = optional_param('id', 0, PARAM_INT);
 
-$returnurl = new moodle_url('/local/recertify/index.php');
-$PAGE->set_url(new moodle_url('/local/recertify/edit.php', $id ? ['id' => $id] : []));
+$returnurl = new moodle_url('/local/lmslabsrecertify/index.php');
+$PAGE->set_url(new moodle_url('/local/lmslabsrecertify/edit.php', $id ? ['id' => $id] : []));
 
 $customdata = [];
 if ($id) {
-    $schedule = $DB->get_record('local_recertify_schedule', ['id' => $id], '*', MUST_EXIST);
+    $schedule = $DB->get_record('local_lmslabsrecertify_schedule', ['id' => $id], '*', MUST_EXIST);
     $course = $DB->get_record('course', ['id' => $schedule->courseid], 'id, fullname');
     $customdata['id'] = $id;
     $customdata['coursename'] = $course ? format_string($course->fullname) : (string)$schedule->courseid;
-    $customdata['activities'] = local_recertify_activity_options((int)$schedule->courseid);
-    $heading = get_string('editschedule', 'local_recertify');
+    $customdata['activities'] = local_lmslabsrecertify_activity_options((int)$schedule->courseid);
+    $heading = get_string('editschedule', 'local_lmslabsrecertify');
 
     // Pre-tick the activities already selected.
     $schedule->cmids = $DB->get_fieldset_select(
-        'local_recertify_schedule_cm',
+        'local_lmslabsrecertify_schedule_cm',
         'cmid',
         'scheduleid = :sid',
         ['sid' => $schedule->id]
     );
 } else {
     // Seed a new schedule from the site-wide defaults so the settings page is meaningful.
-    $schedule = local_recertify_get_defaults();
+    $schedule = local_lmslabsrecertify_get_defaults();
     $schedule->id = 0;
     $schedule->courseid = 0;
-    $heading = get_string('addschedule', 'local_recertify');
+    $heading = get_string('addschedule', 'local_lmslabsrecertify');
 }
 
 $PAGE->set_title($heading);
 $PAGE->set_heading($heading);
 
-$mform = new \local_recertify\form\schedule_form(null, $customdata);
+$mform = new \local_lmslabsrecertify\form\schedule_form(null, $customdata);
 $mform->set_data($schedule);
 
 if ($mform->is_cancelled()) {
@@ -104,7 +104,7 @@ if ($data = $mform->get_data()) {
     $selectedcmids = [];
     if ($record->activityscope === 'selected' && !empty($data->cmids)) {
         $courseidforcms = !empty($data->id)
-            ? (int)$DB->get_field('local_recertify_schedule', 'courseid', ['id' => $data->id])
+            ? (int)$DB->get_field('local_lmslabsrecertify_schedule', 'courseid', ['id' => $data->id])
             : (int)$record->courseid;
         foreach ((array)$data->cmids as $cmid) {
             if ($DB->record_exists('course_modules', ['id' => (int)$cmid, 'course' => $courseidforcms])) {
@@ -117,28 +117,28 @@ if ($data = $mform->get_data()) {
     }
 
     if (!empty($data->id)) {
-        $existing = $DB->get_record('local_recertify_schedule', ['id' => $data->id], '*', MUST_EXIST);
+        $existing = $DB->get_record('local_lmslabsrecertify_schedule', ['id' => $data->id], '*', MUST_EXIST);
         $record->id = $existing->id;
         // The course is fixed once the schedule exists.
         $record->courseid = (int)$existing->courseid;
-        $DB->update_record('local_recertify_schedule', $record);
-        $message = get_string('scheduleupdated', 'local_recertify');
+        $DB->update_record('local_lmslabsrecertify_schedule', $record);
+        $message = get_string('scheduleupdated', 'local_lmslabsrecertify');
     } else {
         // Guard against a course being deleted between form load and submit.
         if (!$DB->record_exists('course', ['id' => $record->courseid])) {
             throw new moodle_exception('invalidcourseid', 'error');
         }
         $record->timecreated = time();
-        $record->id = $DB->insert_record('local_recertify_schedule', $record);
-        $message = get_string('schedulecreated', 'local_recertify');
+        $record->id = $DB->insert_record('local_lmslabsrecertify_schedule', $record);
+        $message = get_string('schedulecreated', 'local_lmslabsrecertify');
     }
 
     // Replace the activity selection wholesale - simpler than diffing, and the table is
     // tiny. Rows are always cleared, so switching back to whole-course scope leaves no
     // stale selection behind to surprise whoever edits the schedule next.
-    $DB->delete_records('local_recertify_schedule_cm', ['scheduleid' => $record->id]);
+    $DB->delete_records('local_lmslabsrecertify_schedule_cm', ['scheduleid' => $record->id]);
     foreach ($selectedcmids as $cmid) {
-        $DB->insert_record('local_recertify_schedule_cm', (object)[
+        $DB->insert_record('local_lmslabsrecertify_schedule_cm', (object)[
             'scheduleid' => $record->id,
             'cmid' => $cmid,
         ]);

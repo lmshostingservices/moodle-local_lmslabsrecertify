@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Event observers for local_recertify.
+ * Event observers for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify;
+namespace local_lmslabsrecertify;
 
 /**
  * Keeps the activity selection tidy as courses change.
@@ -40,6 +40,6 @@ class observer {
     public static function course_module_deleted(\core\event\course_module_deleted $event): void {
         global $DB;
 
-        $DB->delete_records('local_recertify_schedule_cm', ['cmid' => $event->objectid]);
+        $DB->delete_records('local_lmslabsrecertify_schedule_cm', ['cmid' => $event->objectid]);
     }
 }

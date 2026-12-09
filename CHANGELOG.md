@@ -1,6 +1,11 @@
 # Changelog
 
-All notable changes to `local_recertify` are documented here.
+All notable changes to `local_lmslabsrecertify` (before 2.0.0, `local_recertify`) are documented here.
+
+## [v2.0.0] - 2026-12-09
+
+### Changed
+- Renamed from local_recertify to local_lmslabsrecertify ("LMS Labs Course Recertification"), because another Moodle Marketplace plugin already uses local_recertify. Installing it on a site that has local_recertify copies schedules (same ids), the audit log, settings, permission overrides and notification preferences, and switches the old plugin's scheduled task off so no course is reset twice. Uninstall the old plugin afterwards.
 
 ## [1.5.1] - 2026-12-07
 

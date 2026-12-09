@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Privacy provider for local_recertify.
+ * Privacy provider for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify\privacy;
+namespace local_lmslabsrecertify\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
@@ -45,21 +45,21 @@ class provider implements
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_database_table('local_recertify_log', [
-            'userid'      => 'privacy:metadata:local_recertify_log:userid',
-            'courseid'    => 'privacy:metadata:local_recertify_log:courseid',
-            'timecreated' => 'privacy:metadata:local_recertify_log:timecreated',
-            'depth'       => 'privacy:metadata:local_recertify_log:depth',
+        $collection->add_database_table('local_lmslabsrecertify_log', [
+            'userid'      => 'privacy:metadata:local_lmslabsrecertify_log:userid',
+            'courseid'    => 'privacy:metadata:local_lmslabsrecertify_log:courseid',
+            'timecreated' => 'privacy:metadata:local_lmslabsrecertify_log:timecreated',
+            'depth'       => 'privacy:metadata:local_lmslabsrecertify_log:depth',
             // Export_user_data() exports whole log records, so every exported column has
             // to be declared here, not just the four that used to be listed.
-            'action'      => 'privacy:metadata:local_recertify_log:action',
-            'triggertype' => 'privacy:metadata:local_recertify_log:triggertype',
-            'resettime'   => 'privacy:metadata:local_recertify_log:resettime',
-            'scheduleid'  => 'privacy:metadata:local_recertify_log:scheduleid',
+            'action'      => 'privacy:metadata:local_lmslabsrecertify_log:action',
+            'triggertype' => 'privacy:metadata:local_lmslabsrecertify_log:triggertype',
+            'resettime'   => 'privacy:metadata:local_lmslabsrecertify_log:resettime',
+            'scheduleid'  => 'privacy:metadata:local_lmslabsrecertify_log:scheduleid',
             // The training record: what the learner had achieved when it was cleared.
-            'completiontime' => 'privacy:metadata:local_recertify_log:completiontime',
-            'finalgrade'     => 'privacy:metadata:local_recertify_log:finalgrade',
-        ], 'privacy:metadata:local_recertify_log');
+            'completiontime' => 'privacy:metadata:local_lmslabsrecertify_log:completiontime',
+            'finalgrade'     => 'privacy:metadata:local_lmslabsrecertify_log:finalgrade',
+        ], 'privacy:metadata:local_lmslabsrecertify_log');
         return $collection;
     }
 
@@ -72,7 +72,7 @@ class provider implements
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
         $sql = "SELECT DISTINCT ctx.id
-                  FROM {local_recertify_log} l
+                  FROM {local_lmslabsrecertify_log} l
                   JOIN {context} ctx ON ctx.instanceid = l.courseid AND ctx.contextlevel = :level
                  WHERE l.userid = :userid";
         $contextlist->add_from_sql($sql, ['level' => CONTEXT_COURSE, 'userid' => $userid]);
@@ -91,7 +91,7 @@ class provider implements
         }
         $userlist->add_from_sql(
             'userid',
-            'SELECT userid FROM {local_recertify_log} WHERE courseid = :cid',
+            'SELECT userid FROM {local_lmslabsrecertify_log} WHERE courseid = :cid',
             ['cid' => $context->instanceid]
         );
     }
@@ -108,9 +108,9 @@ class provider implements
             if ($context->contextlevel !== CONTEXT_COURSE) {
                 continue;
             }
-            $logs = $DB->get_records('local_recertify_log', ['userid' => $userid, 'courseid' => $context->instanceid]);
+            $logs = $DB->get_records('local_lmslabsrecertify_log', ['userid' => $userid, 'courseid' => $context->instanceid]);
             writer::with_context($context)->export_data(
-                [get_string('pluginname', 'local_recertify')],
+                [get_string('pluginname', 'local_lmslabsrecertify')],
                 (object)['resets' => array_values($logs)]
             );
         }
@@ -128,7 +128,7 @@ class provider implements
             if ($context->contextlevel !== CONTEXT_COURSE) {
                 continue;
             }
-            $DB->delete_records('local_recertify_log', ['userid' => $userid, 'courseid' => $context->instanceid]);
+            $DB->delete_records('local_lmslabsrecertify_log', ['userid' => $userid, 'courseid' => $context->instanceid]);
         }
     }
 
@@ -142,7 +142,7 @@ class provider implements
         if ($context->contextlevel !== CONTEXT_COURSE) {
             return;
         }
-        $DB->delete_records('local_recertify_log', ['courseid' => $context->instanceid]);
+        $DB->delete_records('local_lmslabsrecertify_log', ['courseid' => $context->instanceid]);
     }
 
     /**
@@ -158,6 +158,6 @@ class provider implements
         }
         [$insql, $params] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
         $params['cid'] = $context->instanceid;
-        $DB->delete_records_select('local_recertify_log', "courseid = :cid AND userid {$insql}", $params);
+        $DB->delete_records_select('local_lmslabsrecertify_log', "courseid = :cid AND userid {$insql}", $params);
     }
 }

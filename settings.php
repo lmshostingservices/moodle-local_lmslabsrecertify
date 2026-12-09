@@ -15,12 +15,12 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Admin settings for local_recertify.
+ * Admin settings for local_lmslabsrecertify.
  *
  * These are the defaults a newly created schedule is seeded with. Existing schedules
  * keep their own values.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -29,88 +29,88 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
     $ADMIN->add('localplugins', new admin_category(
-        'local_recertify_cat',
-        get_string('pluginname', 'local_recertify')
+        'local_lmslabsrecertify_cat',
+        get_string('pluginname', 'local_lmslabsrecertify')
     ));
 
     // Link to the management page.
-    $ADMIN->add('local_recertify_cat', new admin_externalpage(
-        'local_recertify_manage',
-        get_string('managerecertify', 'local_recertify'),
-        new moodle_url('/local/recertify/index.php'),
-        'local/recertify:manage'
+    $ADMIN->add('local_lmslabsrecertify_cat', new admin_externalpage(
+        'local_lmslabsrecertify_manage',
+        get_string('managerecertify', 'local_lmslabsrecertify'),
+        new moodle_url('/local/lmslabsrecertify/index.php'),
+        'local/lmslabsrecertify:manage'
     ));
 
     // Site-wide defaults for new schedules.
     $settings = new admin_settingpage(
-        'local_recertify_settings',
-        get_string('pluginname', 'local_recertify') . ' - ' . get_string('settings')
+        'local_lmslabsrecertify_settings',
+        get_string('pluginname', 'local_lmslabsrecertify') . ' - ' . get_string('settings')
     );
 
     $settings->add(new admin_setting_heading(
-        'local_recertify/defaultsheading',
-        get_string('defaultsheading', 'local_recertify'),
-        get_string('defaultsheading_desc', 'local_recertify')
+        'local_lmslabsrecertify/defaultsheading',
+        get_string('defaultsheading', 'local_lmslabsrecertify'),
+        get_string('defaultsheading_desc', 'local_lmslabsrecertify')
     ));
 
     $settings->add(new admin_setting_configselect(
-        'local_recertify/scheduletype',
-        get_string('scheduletype', 'local_recertify'),
-        get_string('scheduletype_help', 'local_recertify'),
+        'local_lmslabsrecertify/scheduletype',
+        get_string('scheduletype', 'local_lmslabsrecertify'),
+        get_string('scheduletype_help', 'local_lmslabsrecertify'),
         'relative',
         [
-            'relative' => get_string('scheduletype_relative', 'local_recertify'),
-            'fixed' => get_string('scheduletype_fixed', 'local_recertify'),
-            'completion' => get_string('scheduletype_completion', 'local_recertify'),
-            'lastcompletion' => get_string('scheduletype_lastcompletion', 'local_recertify'),
+            'relative' => get_string('scheduletype_relative', 'local_lmslabsrecertify'),
+            'fixed' => get_string('scheduletype_fixed', 'local_lmslabsrecertify'),
+            'completion' => get_string('scheduletype_completion', 'local_lmslabsrecertify'),
+            'lastcompletion' => get_string('scheduletype_lastcompletion', 'local_lmslabsrecertify'),
         ]
     ));
 
     // A zero interval is meaningless and used to make the scheduler loop forever.
-    $settings->add(new \local_recertify\admin\setting_validatedtext(
-        'local_recertify/intervalmonths',
-        get_string('intervalmonths', 'local_recertify'),
-        get_string('intervalmonths_help', 'local_recertify'),
+    $settings->add(new \local_lmslabsrecertify\admin\setting_validatedtext(
+        'local_lmslabsrecertify/intervalmonths',
+        get_string('intervalmonths', 'local_lmslabsrecertify'),
+        get_string('intervalmonths_help', 'local_lmslabsrecertify'),
         12,
         function (string $value): string {
             $months = (int)$value;
             if ($months < 1) {
-                return get_string('errorintervalmonths', 'local_recertify');
+                return get_string('errorintervalmonths', 'local_lmslabsrecertify');
             }
             if ($months > 600) {
-                return get_string('errorintervaltoolarge', 'local_recertify');
+                return get_string('errorintervaltoolarge', 'local_lmslabsrecertify');
             }
             return '';
         },
         PARAM_INT
     ));
 
-    $settings->add(new \local_recertify\admin\setting_validatedtext(
-        'local_recertify/fixeddate',
-        get_string('fixeddate', 'local_recertify'),
-        get_string('fixeddate_help', 'local_recertify'),
+    $settings->add(new \local_lmslabsrecertify\admin\setting_validatedtext(
+        'local_lmslabsrecertify/fixeddate',
+        get_string('fixeddate', 'local_lmslabsrecertify'),
+        get_string('fixeddate_help', 'local_lmslabsrecertify'),
         '01-01',
         function (string $value): string {
             if (
                 !preg_match('/^(\d{1,2})-(\d{1,2})$/', trim($value), $m)
                     || !checkdate((int)$m[1], (int)$m[2], 2024)
             ) {
-                return get_string('errorfixeddate', 'local_recertify');
+                return get_string('errorfixeddate', 'local_lmslabsrecertify');
             }
             return '';
         },
         PARAM_TEXT
     ));
 
-    $settings->add(new \local_recertify\admin\setting_validatedtext(
-        'local_recertify/warningdays',
-        get_string('warningdays', 'local_recertify'),
-        get_string('warningdays_help', 'local_recertify'),
+    $settings->add(new \local_lmslabsrecertify\admin\setting_validatedtext(
+        'local_lmslabsrecertify/warningdays',
+        get_string('warningdays', 'local_lmslabsrecertify'),
+        get_string('warningdays_help', 'local_lmslabsrecertify'),
         14,
         function (string $value): string {
             $days = (int)$value;
             if ($days < 0 || $days > 365) {
-                return get_string('errorwarningdays', 'local_recertify');
+                return get_string('errorwarningdays', 'local_lmslabsrecertify');
             }
             return '';
         },
@@ -118,51 +118,51 @@ if ($hassiteconfig) {
     ));
 
     $settings->add(new admin_setting_configselect(
-        'local_recertify/resetdepth',
-        get_string('resetdepth', 'local_recertify'),
-        get_string('resetdepth_help', 'local_recertify'),
+        'local_lmslabsrecertify/resetdepth',
+        get_string('resetdepth', 'local_lmslabsrecertify'),
+        get_string('resetdepth_help', 'local_lmslabsrecertify'),
         'completion',
         [
-            'completion' => get_string('resetdepth_completion', 'local_recertify'),
-            'grades' => get_string('resetdepth_grades', 'local_recertify'),
-            'full' => get_string('resetdepth_full', 'local_recertify'),
+            'completion' => get_string('resetdepth_completion', 'local_lmslabsrecertify'),
+            'grades' => get_string('resetdepth_grades', 'local_lmslabsrecertify'),
+            'full' => get_string('resetdepth_full', 'local_lmslabsrecertify'),
         ]
     ));
 
     $settings->add(new admin_setting_configcheckbox(
-        'local_recertify/wipequizattempts',
-        get_string('wipequizattempts', 'local_recertify'),
-        get_string('wipequizattempts_help', 'local_recertify'),
+        'local_lmslabsrecertify/wipequizattempts',
+        get_string('wipequizattempts', 'local_lmslabsrecertify'),
+        get_string('wipequizattempts_help', 'local_lmslabsrecertify'),
         0
     ));
 
     $settings->add(new admin_setting_configcheckbox(
-        'local_recertify/wipeassignments',
-        get_string('wipeassignments', 'local_recertify'),
-        get_string('wipeassignments_help', 'local_recertify'),
+        'local_lmslabsrecertify/wipeassignments',
+        get_string('wipeassignments', 'local_lmslabsrecertify'),
+        get_string('wipeassignments_help', 'local_lmslabsrecertify'),
         0
     ));
 
     $settings->add(new admin_setting_configcheckbox(
-        'local_recertify/wipescormtracks',
-        get_string('wipescormtracks', 'local_recertify'),
-        get_string('wipescormtracks_help', 'local_recertify'),
+        'local_lmslabsrecertify/wipescormtracks',
+        get_string('wipescormtracks', 'local_lmslabsrecertify'),
+        get_string('wipescormtracks_help', 'local_lmslabsrecertify'),
         0
     ));
 
     $settings->add(new admin_setting_configcheckbox(
-        'local_recertify/notifyonreset',
-        get_string('notifyonreset', 'local_recertify'),
-        get_string('notifyonreset_help', 'local_recertify'),
+        'local_lmslabsrecertify/notifyonreset',
+        get_string('notifyonreset', 'local_lmslabsrecertify'),
+        get_string('notifyonreset_help', 'local_lmslabsrecertify'),
         1
     ));
 
     $settings->add(new admin_setting_configcheckbox(
-        'local_recertify/enableauditlog',
-        get_string('enableauditlog', 'local_recertify'),
-        get_string('enableauditlog_help', 'local_recertify'),
+        'local_lmslabsrecertify/enableauditlog',
+        get_string('enableauditlog', 'local_lmslabsrecertify'),
+        get_string('enableauditlog_help', 'local_lmslabsrecertify'),
         1
     ));
 
-    $ADMIN->add('local_recertify_cat', $settings);
+    $ADMIN->add('local_lmslabsrecertify_cat', $settings);
 }

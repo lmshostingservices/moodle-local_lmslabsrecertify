@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Scheduled task definitions for local_recertify.
+ * Scheduled task definitions for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $tasks = [
     [
-        'classname'   => '\local_recertify\task\process_recertification',
+        'classname'   => '\local_lmslabsrecertify\task\process_recertification',
         'blocking'    => 0,
         'minute'      => '0',
         'hour'        => '1',

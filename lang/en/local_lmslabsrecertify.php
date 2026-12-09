@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Language strings for local_recertify.
+ * Language strings for local_lmslabsrecertify.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -70,19 +70,19 @@ $string['noschedules'] = 'No recertification schedules have been created yet.';
 $string['notifyonreset'] = 'Notify the learner when their progress is reset';
 $string['notifyonreset_help'] = 'Sends a notification at the moment of reset, in addition to any advance warning.';
 $string['notifysection'] = 'Notifications';
-$string['pluginname'] = 'Course Recertification';
+$string['pluginname'] = 'LMS Labs Course Recertification';
 $string['pluginname_help'] = 'Periodically resets course completion so learners must re-certify, with per-course schedules, advance warnings and a full audit trail.';
-$string['privacy:metadata:local_recertify_log'] = 'Audit log of recertification resets and warnings.';
-$string['privacy:metadata:local_recertify_log:action'] = 'Whether the entry records a reset or an advance warning.';
-$string['privacy:metadata:local_recertify_log:completiontime'] = 'The date the learner completed the course, recorded before the reset cleared it.';
-$string['privacy:metadata:local_recertify_log:courseid'] = 'The course the learner was reset in.';
-$string['privacy:metadata:local_recertify_log:depth'] = 'How much of the learner\'s progress was reset.';
-$string['privacy:metadata:local_recertify_log:finalgrade'] = 'The learner\'s final course grade, recorded before the reset cleared it.';
-$string['privacy:metadata:local_recertify_log:resettime'] = 'The recertification cycle the entry belongs to.';
-$string['privacy:metadata:local_recertify_log:scheduleid'] = 'The recertification schedule the entry was made under.';
-$string['privacy:metadata:local_recertify_log:timecreated'] = 'When the reset happened.';
-$string['privacy:metadata:local_recertify_log:triggertype'] = 'Whether the reset was scheduled or triggered manually.';
-$string['privacy:metadata:local_recertify_log:userid'] = 'The user who was reset.';
+$string['privacy:metadata:local_lmslabsrecertify_log'] = 'Audit log of recertification resets and warnings.';
+$string['privacy:metadata:local_lmslabsrecertify_log:action'] = 'Whether the entry records a reset or an advance warning.';
+$string['privacy:metadata:local_lmslabsrecertify_log:completiontime'] = 'The date the learner completed the course, recorded before the reset cleared it.';
+$string['privacy:metadata:local_lmslabsrecertify_log:courseid'] = 'The course the learner was reset in.';
+$string['privacy:metadata:local_lmslabsrecertify_log:depth'] = 'How much of the learner\'s progress was reset.';
+$string['privacy:metadata:local_lmslabsrecertify_log:finalgrade'] = 'The learner\'s final course grade, recorded before the reset cleared it.';
+$string['privacy:metadata:local_lmslabsrecertify_log:resettime'] = 'The recertification cycle the entry belongs to.';
+$string['privacy:metadata:local_lmslabsrecertify_log:scheduleid'] = 'The recertification schedule the entry was made under.';
+$string['privacy:metadata:local_lmslabsrecertify_log:timecreated'] = 'When the reset happened.';
+$string['privacy:metadata:local_lmslabsrecertify_log:triggertype'] = 'Whether the reset was scheduled or triggered manually.';
+$string['privacy:metadata:local_lmslabsrecertify_log:userid'] = 'The user who was reset.';
 $string['recertify:manage'] = 'Manage recertification schedules';
 $string['recertify:viewlog'] = 'View the recertification audit log';
 $string['resetdepth'] = 'Reset depth';

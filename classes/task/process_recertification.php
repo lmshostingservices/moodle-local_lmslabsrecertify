@@ -17,12 +17,12 @@
 /**
  * Scheduled task: process recertification resets.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_recertify\task;
+namespace local_lmslabsrecertify\task;
 
 use core\task\scheduled_task;
 
@@ -36,7 +36,7 @@ class process_recertification extends scheduled_task {
      * @return string
      */
     public function get_name(): string {
-        return get_string('taskprocess', 'local_recertify');
+        return get_string('taskprocess', 'local_lmslabsrecertify');
     }
 
     /**
@@ -45,9 +45,9 @@ class process_recertification extends scheduled_task {
     public function execute(): void {
         global $DB, $CFG;
 
-        require_once($CFG->dirroot . '/local/recertify/lib.php');
+        require_once($CFG->dirroot . '/local/lmslabsrecertify/lib.php');
 
-        $schedules = $DB->get_records('local_recertify_schedule', ['enabled' => 1]);
+        $schedules = $DB->get_records('local_lmslabsrecertify_schedule', ['enabled' => 1]);
         if (!$schedules) {
             return;
         }
@@ -64,7 +64,7 @@ class process_recertification extends scheduled_task {
 
             // A schedule limited to activities that have all since been deleted would
             // otherwise mark learners as reset for the cycle without clearing anything.
-            $scopecmids = local_recertify_get_scope_cmids($schedule);
+            $scopecmids = local_lmslabsrecertify_get_scope_cmids($schedule);
             if (is_array($scopecmids) && !$scopecmids) {
                 mtrace("  Skipping schedule {$schedule->id}: scoped to activities that no longer exist");
                 continue;
@@ -94,7 +94,7 @@ class process_recertification extends scheduled_task {
                  LEFT JOIN {grade_grades} gg
                         ON gg.itemid = gi.id AND gg.userid = ue.userid
                  LEFT JOIN (SELECT userid, MAX(resettime) AS lastreset
-                              FROM {local_recertify_log}
+                              FROM {local_lmslabsrecertify_log}
                              WHERE courseid = :lcid AND action = :resetaction
                           GROUP BY userid) lr
                         ON lr.userid = ue.userid
@@ -129,10 +129,10 @@ class process_recertification extends scheduled_task {
 
                 // Is a reset due? This is the most recent cycle boundary already passed,
                 // never a future date, so the comparison can actually succeed.
-                $duetime = local_recertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
+                $duetime = local_lmslabsrecertify_last_due_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
                 if ($duetime > 0) {
                     // The log row doubles as the idempotency record for this cycle.
-                    $written = local_recertify_log(
+                    $written = local_lmslabsrecertify_log(
                         (int)$schedule->id,
                         (int)$schedule->courseid,
                         (int)$ue->userid,
@@ -146,7 +146,7 @@ class process_recertification extends scheduled_task {
 
                     if ($written) {
                         try {
-                            local_recertify_reset_user((int)$ue->userid, (int)$schedule->courseid, $schedule);
+                            local_lmslabsrecertify_reset_user((int)$ue->userid, (int)$schedule->courseid, $schedule);
                             $resets++;
                             mtrace("  Recertification reset: user {$ue->userid} in course {$schedule->courseid}");
 
@@ -155,7 +155,7 @@ class process_recertification extends scheduled_task {
                             }
                         } catch (\Throwable $e) {
                             // Remove the marker so the next run retries this learner.
-                            $DB->delete_records('local_recertify_log', [
+                            $DB->delete_records('local_lmslabsrecertify_log', [
                                 'userid' => $ue->userid,
                                 'courseid' => $schedule->courseid,
                                 'action' => 'reset',
@@ -174,13 +174,13 @@ class process_recertification extends scheduled_task {
                     // completion-anchored schedule returns for anyone who has not
                     // completed the course. Without this guard the window arithmetic
                     // below would run against a boundary of 1970.
-                    $nexttime = local_recertify_next_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
+                    $nexttime = local_lmslabsrecertify_next_reset_time($schedule, $timestart, $now, $timecompleted, $lastreset);
                     $warnfrom = $nexttime - ($warningdays * DAYSECS);
 
                     if ($nexttime > 0 && $now >= $warnfrom && $now < $nexttime) {
                         // Keyed on the cycle, so one warning per learner per cycle rather
                         // than one on every cron run for the whole warning window.
-                        $written = local_recertify_log(
+                        $written = local_lmslabsrecertify_log(
                             (int)$schedule->id,
                             (int)$schedule->courseid,
                             (int)$ue->userid,
@@ -197,7 +197,7 @@ class process_recertification extends scheduled_task {
             }
         }
 
-        mtrace("  local_recertify: {$resets} resets, {$warnings} warnings sent");
+        mtrace("  local_lmslabsrecertify: {$resets} resets, {$warnings} warnings sent");
     }
 
     /**
@@ -229,8 +229,8 @@ class process_recertification extends scheduled_task {
         $this->send_message(
             $user,
             'warningnotice',
-            get_string('warningemail_subject', 'local_recertify', $a),
-            get_string('warningemail_body', 'local_recertify', $a),
+            get_string('warningemail_subject', 'local_lmslabsrecertify', $a),
+            get_string('warningemail_body', 'local_lmslabsrecertify', $a),
             $courseid
         );
     }
@@ -261,8 +261,8 @@ class process_recertification extends scheduled_task {
         $this->send_message(
             $user,
             'resetnotice',
-            get_string('resetemail_subject', 'local_recertify', $a),
-            get_string('resetemail_body', 'local_recertify', $a),
+            get_string('resetemail_subject', 'local_lmslabsrecertify', $a),
+            get_string('resetemail_body', 'local_lmslabsrecertify', $a),
             $courseid
         );
     }
@@ -281,7 +281,7 @@ class process_recertification extends scheduled_task {
      */
     protected function send_message(\stdClass $user, string $name, string $subject, string $body, int $courseid): void {
         $message = new \core\message\message();
-        $message->component = 'local_recertify';
+        $message->component = 'local_lmslabsrecertify';
         $message->name = $name;
         $message->courseid = $courseid;
         $message->userto = $user;

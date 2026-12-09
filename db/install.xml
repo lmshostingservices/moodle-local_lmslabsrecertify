@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/recertify/db" VERSION="20261012" COMMENT="XMLDB file for local_recertify"
+<XMLDB PATH="local/lmslabsrecertify/db" VERSION="20261012" COMMENT="XMLDB file for local_lmslabsrecertify"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="local_recertify_schedule" COMMENT="Per-course recertification schedule configuration">
+    <TABLE NAME="local_lmslabsrecertify_schedule" COMMENT="Per-course recertification schedule configuration">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -14,7 +14,7 @@
         <FIELD NAME="fixeddate" TYPE="char" LENGTH="5" NOTNULL="false" SEQUENCE="false" COMMENT="MM-DD for fixed schedule"/>
         <FIELD NAME="warningdays" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="14" SEQUENCE="false"/>
         <FIELD NAME="resetdepth" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="completion" SEQUENCE="false"/>
-        <FIELD NAME="activityscope" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="all" SEQUENCE="false" COMMENT="all, or selected to limit the reset to the activities listed in local_recertify_schedule_cm"/>
+        <FIELD NAME="activityscope" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="all" SEQUENCE="false" COMMENT="all, or selected to limit the reset to the activities listed in local_lmslabsrecertify_schedule_cm"/>
         <FIELD NAME="wipeassignments" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="wipequizattempts" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="wipescormtracks" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -30,7 +30,7 @@
         <INDEX NAME="idx_course" UNIQUE="true" FIELDS="courseid"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="local_recertify_log" COMMENT="Audit log of all recertification resets and warnings">
+    <TABLE NAME="local_lmslabsrecertify_log" COMMENT="Audit log of all recertification resets and warnings">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="scheduleid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -54,7 +54,7 @@
         <INDEX NAME="idx_cycle" UNIQUE="false" FIELDS="userid, courseid, action, resettime"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="local_recertify_schedule_cm" COMMENT="Activities a schedule is limited to when activityscope is selected">
+    <TABLE NAME="local_lmslabsrecertify_schedule_cm" COMMENT="Activities a schedule is limited to when activityscope is selected">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="scheduleid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -62,7 +62,7 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="fk_schedule" TYPE="foreign" FIELDS="scheduleid" REFTABLE="local_recertify_schedule" REFFIELDS="id"/>
+        <KEY NAME="fk_schedule" TYPE="foreign" FIELDS="scheduleid" REFTABLE="local_lmslabsrecertify_schedule" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="idx_schedule_cm" UNIQUE="true" FIELDS="scheduleid, cmid"/>

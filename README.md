@@ -1,10 +1,20 @@
-# Course Recertification (`local_recertify`)
+# LMS Labs Course Recertification (`local_lmslabsrecertify`)
 
-A local plugin for Moodle that resets activity completion, course completion and optionally grades for enrolled learners on a recurring schedule, so they must re-certify every N months.
+## Summary
+
+Resets course and activity completion, and optionally grades, on a recurring schedule so learners must re-certify every N months.
+
+## Description
+
+LMS Labs Course Recertification gives each course its own recertification schedule: relative to each learner's enrolment, a fixed date each year, or a retention period after completion. Learners are warned before their reset, every reset keeps a training record of what was completed and when, and a full audit log can be exported as CSV.
+
+## Moving from local_recertify
+
+Before version 2.0.0 this plugin was called Course Recertification (local_recertify). Another plugin on the Moodle Marketplace already uses that name, so it is now local_lmslabsrecertify. Install it on a site that has local_recertify and it copies every schedule, the audit log, the settings, permission overrides and notification preferences, then switches the old plugin's scheduled task off so no course is reset twice. Then uninstall Course Recertification from *Site administration > Plugins > Plugins overview*.
 
 ## Key features
 
-- **Per-course schedules** — each course gets its own schedule, created and edited from Site administration → Plugins → Local plugins → Course Recertification
+- **Per-course schedules** — each course gets its own schedule, created and edited from Site administration → Plugins → Local plugins → LMS Labs Course Recertification
 - **Three schedule types** — relative to each learner's own enrolment date, a fixed calendar date each year for everyone in the course, or a retention period measured from each learner's own course completion date ("wipe their record 3 months after they finish")
 - **Reset whole course or selected activities** — a schedule normally clears every activity in its course, or you can limit it to activities you pick, leaving the rest of the learner's progress alone
 - **Three reset depths** — completion only, completion and grades, or a full wipe that also removes quiz attempts, assignment submissions and SCORM tracking
@@ -103,7 +113,7 @@ A full wipe is **permanent**. It runs through each module's own API — `quiz_de
 ## Installation
 
 1. Site administration → Plugins → Install plugins → upload the ZIP
-2. Site administration → Plugins → Local plugins → Course Recertification → Settings, to set the defaults new schedules start from
+2. Site administration → Plugins → Local plugins → LMS Labs Course Recertification → Settings, to set the defaults new schedules start from
 3. Open **Manage course recertification** and add a schedule for a course
 4. Leave the schedule disabled until you have checked the dates it produces, then enable it
 
@@ -115,12 +125,12 @@ A full wipe is **permanent**. It runs through each module's own API — `quiz_de
 
 | Capability | Default | Purpose |
 | --- | --- | --- |
-| `local/recertify:manage` | Manager | Create, edit, enable and delete schedules |
-| `local/recertify:viewlog` | Manager | View and export the audit log |
+| `local/lmslabsrecertify:manage` | Manager | Create, edit, enable and delete schedules |
+| `local/lmslabsrecertify:viewlog` | Manager | View and export the audit log |
 
 ## Compatibility
 
-Moodle 4.4 – 5.2 · PHP 8.0+ · MySQL, MariaDB or PostgreSQL
+Moodle 4.4 – 5.3 · PHP 8.0+ · MySQL, MariaDB or PostgreSQL
 
 ## Testing
 

@@ -15,12 +15,12 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Message provider definitions for local_recertify.
+ * Message provider definitions for local_lmslabsrecertify.
  *
  * Without these, message_send() rejects both notifications as coming from an
  * unregistered provider and nothing is ever delivered.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

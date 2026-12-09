@@ -17,16 +17,16 @@
 /**
  * Version details.
  *
- * @package    local_recertify
+ * @package    local_lmslabsrecertify
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'local_recertify';
-$plugin->version = 2026120700;
+$plugin->component = 'local_lmslabsrecertify';
+$plugin->version = 2026120900;
 $plugin->requires = 2024042200;        // Moodle 4.4.
 $plugin->supported = [404, 503]; // Moodle 4.4 to 5.3.
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.5.1';
+$plugin->release = '2.0.0';
